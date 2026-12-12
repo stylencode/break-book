@@ -21,7 +21,7 @@ export function SignInForm({ onDone }: { onDone?: () => void } = {}) {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<unknown>, done = onDone ?? (() => router.push("/"))) {
+  async function run(action: () => Promise<unknown>, done = onDone ?? (() => router.push("/browse"))) {
     if (!firebaseConfigured) return setMessage("Sign-in isn't set up yet. Add the Firebase keys to .env.local.");
     setBusy(true);
     setMessage(null);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { AtIcon, CardsIcon, ClockIcon, MoonIcon, PersonIcon, SearchIcon } from "@/components/icons";
-import { InstallButton, InstallSteps } from "@/components/welcome/Install";
+import { InstallButton, InstallSteps, OpenInstalledApp } from "@/components/welcome/Install";
 import { HomeScreen, MoveScreen, NotebookScreen, Phone, ReviewScreen, TimelineScreen } from "@/components/welcome/Phones";
 import { getMove, getMoveOfTheDay, getMoves } from "@/lib/content";
 import { getArticles, getTimeline } from "@/lib/learn";
@@ -32,18 +32,18 @@ export default async function WelcomePage() {
     { name: "History", count: plural(history.length, "story", "stories") },
     { name: "Concepts", count: plural(concepts.length, "idea") },
   ];
-  const ticker = moves.slice(0, 40).map((m) => m.name);
 
   return (
     <div className="dark min-h-screen overflow-x-hidden bg-[#0a0a0a] text-white">
+      <OpenInstalledApp />
       {/* Nav */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0a]/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <Link href="/welcome" aria-label="BreakBook"><Logo /></Link>
+          <Link href="/" aria-label="BreakBook"><Logo /></Link>
           <nav className="flex items-center gap-1 sm:gap-3">
             <a href="#features" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Features</a>
             <a href="#install" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Install</a>
-            <Link href="/" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-accent">Open app</Link>
+            <Link href="/browse" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-accent">Open app</Link>
           </nav>
         </div>
       </header>
@@ -68,7 +68,7 @@ export default async function WelcomePage() {
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <InstallButton className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 font-display text-xl tracking-wide text-black uppercase shadow-[0_0_40px_-8px] shadow-accent/70 transition hover:-translate-y-0.5 active:scale-[0.98]" />
-              <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-4 font-display text-xl tracking-wide uppercase transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
+              <Link href="/browse" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-4 font-display text-xl tracking-wide uppercase transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
                 Try it in the browser →
               </Link>
             </div>
@@ -94,15 +94,6 @@ export default async function WelcomePage() {
           </div>
         </div>
       </section>
-
-      {/* Ticker */}
-      <div className="-rotate-1 overflow-hidden border-y-4 border-black bg-accent py-3 text-black" aria-hidden>
-        <div className="bb-marquee flex w-max gap-6 font-display text-3xl whitespace-nowrap uppercase">
-          {[...ticker, ...ticker].map((n, i) => (
-            <span key={i} className="flex items-center gap-6">{n}<span className="text-xl">✦</span></span>
-          ))}
-        </div>
-      </div>
 
       {/* Numbers */}
       <section className="mx-auto flex max-w-6xl flex-wrap justify-around gap-y-8 px-5 py-16">
@@ -206,7 +197,7 @@ export default async function WelcomePage() {
       <footer className="border-t border-white/10 px-5 py-10 text-center text-xs text-white/45">
         <span className="text-white"><Logo /></span>
         <p className="mt-4">Made for the cypher. Move clips and sources are credited on each move&apos;s page.</p>
-        <Link href="/" className="mt-3 inline-block font-semibold text-white/70 underline underline-offset-4 hover:text-accent">Open BreakBook</Link>
+        <Link href="/browse" className="mt-3 inline-block font-semibold text-white/70 underline underline-offset-4 hover:text-accent">Open BreakBook</Link>
       </footer>
     </div>
   );

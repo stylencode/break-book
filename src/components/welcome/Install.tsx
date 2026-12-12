@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import { useInstallPrompt, usePlatform, type Platform } from "@/lib/install-prompt";
 
 const Ico = ({ d, className = "inline size-4 align-[-3px]" }: { d: string; className?: string }) => (
@@ -51,7 +52,7 @@ const scrollToInstall = () => document.getElementById("install")?.scrollIntoView
 export function InstallButton({ className }: { className: string }) {
   const { canPrompt, installed, prompt } = useInstallPrompt();
   if (installed) {
-    return <Link href="/" className={className}>Open BreakBook</Link>;
+    return <Link href="/browse" className={className}>Open BreakBook</Link>;
   }
   return (
     <button type="button" className={className} onClick={() => (canPrompt ? void prompt() : scrollToInstall())}>
@@ -70,7 +71,7 @@ export function InstallSteps() {
     <>
       <div className="mt-7 flex justify-center">
         {installed ? (
-          <Link href="/" className="inline-flex items-center gap-2 rounded-full bg-black px-7 py-4 font-display text-xl tracking-wide text-accent uppercase">You&apos;re set. Open BreakBook</Link>
+          <Link href="/browse" className="inline-flex items-center gap-2 rounded-full bg-black px-7 py-4 font-display text-xl tracking-wide text-accent uppercase">You&apos;re set. Open BreakBook</Link>
         ) : canPrompt ? (
           <button type="button" onClick={() => void prompt()} className="inline-flex items-center gap-2 rounded-full bg-black px-7 py-4 font-display text-xl tracking-wide text-accent uppercase transition hover:-translate-y-0.5 active:scale-[0.98]">
             <DownloadIcon className="size-5" /> Install BreakBook
@@ -108,4 +109,14 @@ export function InstallSteps() {
       </div>
     </>
   );
+}
+
+/** People who installed BreakBook before it opened at /browse land here. Send the installed app straight to Browse. */
+export function OpenInstalledApp() {
+  const router = useRouter();
+  const { installed } = useInstallPrompt();
+  useEffect(() => {
+    if (installed) router.replace("/browse");
+  }, [installed, router]);
+  return null;
 }

@@ -74,7 +74,7 @@ function Empty({ text }: { text: string }) {
     <div className="mt-5 rounded-2xl border border-dashed border-line p-6 text-center">
       <p className="font-semibold">Nothing saved yet</p>
       <p className="mt-1 text-sm text-muted">{text}</p>
-      <Link href="/" className="mt-4 inline-block rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-on-accent">Browse moves</Link>
+      <Link href="/browse" className="mt-4 inline-block rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-on-accent">Browse moves</Link>
     </div>
   );
 }

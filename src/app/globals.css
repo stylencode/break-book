@@ -46,17 +46,3 @@ body {
   color: var(--ink);
 }
 
-/* Welcome page: the scrolling ticker of move names. */
-@keyframes bb-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.bb-marquee {
-  animation: bb-marquee 40s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bb-marquee {
-    animation: none;
-  }
-}
