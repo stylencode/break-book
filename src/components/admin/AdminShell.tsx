@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { firebaseAuth, firebaseConfigured } from "@/lib/firebase";
-import { getRole, type Role } from "@/lib/admin-db";
+import { DatabaseUnreachable, getRole, type Role } from "@/lib/admin-db";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SignInForm } from "@/components/SignInForm";
@@ -19,7 +19,7 @@ export function useAdmin(): Session {
   return session;
 }
 
-type State = { status: "loading" } | { status: "signed-out" } | { status: "no-role"; user: User } | { status: "ok"; session: Session };
+type State = { status: "loading" } | { status: "signed-out" } | { status: "no-role"; user: User } | { status: "no-database"; user: User } | { status: "ok"; session: Session };
 
 const NAV = [
   { href: "/admin", label: "Overview" },
@@ -37,8 +37,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return onAuthStateChanged(firebaseAuth(), async (user) => {
       if (!user) return setState({ status: "signed-out" });
       setState({ status: "loading" });
-      const role = await getRole(user);
-      setState(role ? { status: "ok", session: { user, role } } : { status: "no-role", user });
+      try {
+        const role = await getRole(user);
+        setState(role ? { status: "ok", session: { user, role } } : { status: "no-role", user });
+      } catch (e) {
+        if (!(e instanceof DatabaseUnreachable)) throw e;
+        setState({ status: "no-database", user });
+      }
     });
   }, []);
 
@@ -52,6 +57,25 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <p className="mt-2 text-sm font-semibold tracking-widest text-muted uppercase">Editor sign-in</p>
         </div>
         <SignInForm onDone={() => {}} />
+      </Centered>
+    );
+
+  if (state.status === "no-database")
+    return (
+      <Centered>
+        <Logo />
+        <h1 className="mt-6 font-display text-3xl uppercase">The database isn&apos;t set up yet</h1>
+        <p className="mt-2 text-muted">Signed in as {state.user.email}, but Firestore didn&apos;t answer. In the Firebase console:</p>
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
+          <li>Open Firestore Database and click Create database (production mode).</li>
+          <li>On the Rules tab, paste the contents of <code className="rounded bg-chip px-1">firestore.rules</code> and publish.</li>
+          <li>Add a document to the <code className="rounded bg-chip px-1">editors</code> collection with this ID and a field <code className="rounded bg-chip px-1">role</code> set to <code className="rounded bg-chip px-1">admin</code>:</li>
+        </ol>
+        <p className="mt-3 rounded-xl bg-chip p-3 font-mono text-sm break-all select-all">{state.user.uid}</p>
+        <div className="mt-6 flex gap-3">
+          <button type="button" onClick={() => location.reload()} className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">Reload</button>
+          <button type="button" onClick={() => signOut(firebaseAuth())} className="rounded-full border border-line px-4 py-2 font-semibold">Sign out</button>
+        </div>
       </Centered>
     );
 

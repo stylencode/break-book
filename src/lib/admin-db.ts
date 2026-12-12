@@ -31,15 +31,23 @@ function db(): Firestore {
   return firestore;
 }
 
-/** Editor if the user has a custom claim or a document at /editors/{uid}. */
+export class DatabaseUnreachable extends Error {}
+
+/**
+ * Editor if the user has a custom claim or a document at /editors/{uid}.
+ * Throws DatabaseUnreachable when Firestore doesn't answer, which is what
+ * happens before the database is created in the Firebase console.
+ */
 export async function getRole(user: User): Promise<Role> {
   const { claims } = await user.getIdTokenResult();
   if (claims.admin) return "admin";
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new DatabaseUnreachable("timeout")), 8000));
   try {
-    const snap = await getDoc(doc(db(), "editors", user.uid));
+    const snap = await Promise.race([getDoc(doc(db(), "editors", user.uid)), timeout]);
     if (snap.exists()) return snap.data().role === "admin" ? "admin" : "editor";
-  } catch {
-    // Firestore not created yet, or rules not published: treat as no role.
+  } catch (e) {
+    // permission-denied means the database is there but this person isn't an editor.
+    if (!(e instanceof Error && "code" in e && e.code === "permission-denied")) throw new DatabaseUnreachable(String(e));
   }
   return claims.editor ? "editor" : null;
 }
