@@ -1,79 +1,54 @@
 "use client";
-import Link from "next/link";
-import { Fragment, useState, useSyncExternalStore } from "react";
-import { notesStore, type Note } from "@/lib/saved";
+import { useState, useSyncExternalStore } from "react";
+import { noteTags, notesStore, type Note } from "@/lib/saved";
 import type { MoveSummary } from "@/lib/types";
+import { Chip } from "./Chip";
+import { SearchIcon } from "./icons";
+import { NoteBody, noteDate } from "./NoteBody";
 
 const EMPTY: Note[] = [];
-const TAG = /@([A-Za-z0-9-]+)/g;
-
-/** Renders a note, turning @move-slug tags into links to that move. */
-function NoteBody({ body, moves }: { body: string; moves: MoveSummary[] }) {
-  const parts = body.split(TAG);
-  return (
-    <p className="whitespace-pre-wrap">
-      {parts.map((p, i) => {
-        if (i % 2 === 0) return <Fragment key={i}>{p}</Fragment>;
-        const move = moves.find((m) => m.slug === p.toLowerCase());
-        return move ? (
-          <Link key={i} href={`/moves/${move.slug}`} className="rounded bg-accent px-1 font-semibold text-on-accent">@{move.name}</Link>
-        ) : (
-          <Fragment key={i}>@{p}</Fragment>
-        );
-      })}
-    </p>
-  );
-}
 
 export function NotebookView({ moves }: { moves: MoveSummary[] }) {
   const notes = useSyncExternalStore(notesStore.subscribe, notesStore.all, () => EMPTY);
-  const [draft, setDraft] = useState("");
-  const mention = draft.match(/@([A-Za-z0-9-]*)$/)?.[1]?.toLowerCase();
-  const suggestions = mention !== undefined ? moves.filter((m) => m.slug.includes(mention) || m.name.toLowerCase().includes(mention)).slice(0, 5) : [];
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<string | null>(null);
+  const nameOf = (slug: string) => moves.find((m) => m.slug === slug)?.name ?? slug;
+  const tags = [...new Set(notes.flatMap((n) => noteTags(n.body)))].filter((t) => moves.some((m) => m.slug === t));
+  const q = query.trim().toLowerCase();
+  const shown = notes.filter((n) => (!tag || noteTags(n.body).includes(tag)) && (!q || n.body.toLowerCase().includes(q)));
 
   return (
     <>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (draft.trim()) notesStore.add(draft.trim());
-          setDraft("");
-        }}
-        className="rounded-2xl border border-line bg-surface p-3"
-      >
-        <label htmlFor="note" className="sr-only">New note</label>
-        <textarea
-          id="note"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          rows={3}
-          placeholder="Write a note. Type @ to tag a move."
-          className="w-full resize-none bg-transparent outline-none placeholder:text-muted"
-        />
-        {suggestions.length > 0 && (
-          <ul className="mb-2 flex flex-wrap gap-2" aria-label="Tag a move">
-            {suggestions.map((m) => (
-              <li key={m.slug}>
-                <button type="button" onClick={() => setDraft(draft.replace(/@[A-Za-z0-9-]*$/, `@${m.slug} `))} className="rounded-full bg-chip px-3 py-1 text-sm">
-                  {m.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="flex justify-end">
-          <button type="submit" disabled={!draft.trim()} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-40">Save note</button>
+      <label className="flex h-[46px] items-center gap-2.5 rounded-xl border border-line bg-field px-4">
+        <SearchIcon className="size-[18px] text-muted" />
+        <span className="sr-only">Search your notes</span>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your notes" className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted" />
+      </label>
+      {tags.length > 0 && (
+        <div className="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6" role="group" aria-label="Filter by move">
+          <Chip tone={tag === null ? "on" : "default"} onClick={() => setTag(null)}>All notes</Chip>
+          {tags.map((t) => <Chip key={t} tone={tag === t ? "on" : "default"} onClick={() => setTag(t)}>@{nameOf(t)}</Chip>)}
         </div>
-      </form>
-
-      <ul className="mt-4 grid gap-3">
-        {notes.map((n) => (
-          <li key={n.id} className="rounded-2xl border border-line bg-surface p-4">
-            <NoteBody body={n.body} moves={moves} />
-            <div className="mt-3 flex items-center justify-between text-xs text-muted">
-              <time dateTime={new Date(n.createdAt).toISOString()}>{new Date(n.createdAt).toLocaleDateString()}</time>
+      )}
+      {notes.length === 0 && (
+        <div className="mt-5 rounded-2xl border border-dashed border-line p-6 text-center">
+          <p className="font-semibold">Your notebook is empty</p>
+          <p className="mt-1 text-sm text-muted">Write practice logs and ideas. Type @ to tag a move, and the note shows up on that move’s page.</p>
+        </div>
+      )}
+      <ul className="mt-5 flex flex-col gap-3">
+        {shown.map((n) => (
+          <li key={n.id} className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-muted">
+              <span>{n.source ? `From “${n.source}”` : "Note"} · {noteDate(n.createdAt)}</span>
               <button type="button" onClick={() => notesStore.remove(n.id)} className="hover:text-ink">Delete</button>
             </div>
+            <NoteBody body={n.body} moves={moves} />
+            {noteTags(n.body).length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {[...new Set(noteTags(n.body))].filter((t) => moves.some((m) => m.slug === t)).map((t) => <Chip key={t} small href={`/moves/${t}`}>{nameOf(t)}</Chip>)}
+              </div>
+            )}
           </li>
         ))}
       </ul>

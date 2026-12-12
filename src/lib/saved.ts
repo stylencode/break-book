@@ -38,11 +38,25 @@ export const savedStore = {
   },
 };
 
-export type Note = { id: string; body: string; createdAt: number };
+/** A notebook entry. "source" says where it was written, such as an article title. */
+export type Note = { id: string; body: string; createdAt: number; source?: string };
 const notes = createStore<Note[]>("bb-notes", []);
 export const notesStore = {
   subscribe: notes.subscribe,
   all: notes.read,
-  add: (body: string) => notes.write([{ id: crypto.randomUUID(), body, createdAt: Date.now() }, ...notes.read()]),
+  add: (body: string, source?: string) => notes.write([{ id: crypto.randomUUID(), body, createdAt: Date.now(), source }, ...notes.read()]),
   remove: (id: string) => notes.write(notes.read().filter((n) => n.id !== id)),
+};
+
+/** Move slugs tagged in a note with @slug. */
+export const noteTags = (body: string) => [...body.matchAll(/@([A-Za-z0-9-]+)/g)].map((m) => m[1].toLowerCase());
+
+/** Saved articles share the saved list, stored as "learn/<slug>". */
+export const articleKey = (slug: string) => `learn/${slug}`;
+
+const recent = createStore<string[]>("bb-recent-searches", []);
+export const recentSearches = {
+  subscribe: recent.subscribe,
+  all: recent.read,
+  add: (q: string) => recent.write([q, ...recent.read().filter((r) => r !== q)].slice(0, 5)),
 };

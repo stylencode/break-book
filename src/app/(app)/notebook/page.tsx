@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PlusIcon } from "@/components/icons";
 import { NotebookView } from "@/components/NotebookView";
-import { PageHeader } from "@/components/PageHeader";
+import { PageTitle } from "@/components/PageHeader";
 import { getMoves, summarize } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Notebook" };
@@ -9,7 +11,9 @@ export default async function NotebookPage() {
   const moves = (await getMoves()).map(summarize);
   return (
     <>
-      <PageHeader title="Notebook" />
+      <PageTitle action={<Link href="/notebook/new" aria-label="New note" className="grid size-10 place-items-center rounded-full bg-accent text-on-accent"><PlusIcon className="size-5" /></Link>}>
+        Notebook
+      </PageTitle>
       <NotebookView moves={moves} />
     </>
   );

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MoveRow } from "@/components/MoveRow";
-import { PageHeader } from "@/components/PageHeader";
+import { FamilyList } from "@/components/FamilyList";
+import { TopNav } from "@/components/PageHeader";
 import { getFamily, summarize } from "@/lib/content";
-import { FAMILIES, familySlug } from "@/lib/types";
+import { FAMILIES, FAMILY_INFO, familySlug } from "@/lib/types";
 
 export function generateStaticParams() {
   return FAMILIES.map((f) => ({ family: familySlug(f) }));
@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/family/[family]">): Promise<Metadata> {
   const data = await getFamily((await params).family);
-  return { title: data?.family ?? "Family" };
+  return { title: data?.family ?? "Family", description: data ? FAMILY_INFO[data.family] : undefined };
 }
 
 export default async function FamilyPage({ params }: PageProps<"/family/[family]">) {
@@ -19,13 +19,12 @@ export default async function FamilyPage({ params }: PageProps<"/family/[family]
   if (!data) notFound();
   return (
     <>
-      <PageHeader title={data.family} back={{ href: "/", label: "Browse" }} />
-      <p className="mb-4 text-sm text-muted">{data.moves.length} moves, easiest first</p>
-      <ul className="grid gap-2">
-        {data.moves.map((m) => (
-          <li key={m.slug}><MoveRow move={summarize(m)} /></li>
-        ))}
-      </ul>
+      <TopNav back={{ href: "/", label: "Browse" }} />
+      <header className="mt-2 mb-6">
+        <h1 className="font-display text-[44px] leading-[1] tracking-[1px] uppercase">{data.family === "Power" ? "Power moves" : data.family}</h1>
+        <p className="mt-2 text-base leading-[22px] text-muted">{FAMILY_INFO[data.family]}</p>
+      </header>
+      <FamilyList moves={data.moves.map(summarize)} />
     </>
   );
 }

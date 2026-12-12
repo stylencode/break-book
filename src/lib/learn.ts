@@ -1,17 +1,12 @@
 import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { cacheLife } from "next/cache";
 import { list } from "./csv";
+import { readPublished } from "./firestore-rest";
+import { normalizeArticle, type Article } from "./article-fields";
 
-export type Article = {
-  slug: string;
-  title: string;
-  type: "History" | "Concept";
-  order: number;
-  dek: string;
-  moves: string[];
-  body: string;
-};
+export type { Article };
 
 export type TimelineEntry = { when: string; what: string; key?: boolean };
 
@@ -35,11 +30,22 @@ function parse(slug: string, text: string): Article {
   };
 }
 
+// Articles come from Firestore once imported in the admin, and from
+// content/learn/*.md until then.
 async function loadArticles(): Promise<Article[]> {
+  "use cache";
+  cacheLife("minutes");
+  const remote = await readPublished("articles");
+  const articles = remote ? remote.map((d) => normalizeArticle({ ...d, slug: d.slug || d.id })) : await loadArticlesFromFiles();
+  return articles.sort((a, b) => a.type.localeCompare(b.type) || a.order - b.order);
+}
+
+/** The starter articles bundled in the repo. The admin imports these into Firestore. */
+export async function loadArticlesFromFiles(): Promise<Article[]> {
   "use cache";
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".md"));
   const articles = await Promise.all(files.map(async (f) => parse(f.replace(/\.md$/, ""), await readFile(path.join(DIR, f), "utf8"))));
-  return articles.sort((a, b) => a.type.localeCompare(b.type) || a.order - b.order);
+  return articles;
 }
 
 export async function getArticles(type?: Article["type"]) {

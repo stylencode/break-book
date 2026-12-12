@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/PageHeader";
+import { PageTitle } from "@/components/PageHeader";
 import { SearchView } from "@/components/SearchView";
 import { getMoves, summarize } from "@/lib/content";
+import { getArticles } from "@/lib/learn";
 
 export const metadata: Metadata = { title: "Search" };
 
 export default async function SearchPage() {
-  const moves = (await getMoves()).map(summarize);
+  const [moves, articles] = await Promise.all([getMoves(), getArticles()]);
   return (
     <>
-      <PageHeader title="Search" />
-      <SearchView moves={moves} />
+      <PageTitle>Search</PageTitle>
+      <SearchView moves={moves.map(summarize)} articles={articles.map(({ slug, title, type, dek }) => ({ slug, title, type, dek }))} />
     </>
   );
 }

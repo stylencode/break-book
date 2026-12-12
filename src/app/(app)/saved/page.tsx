@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/PageHeader";
+import { PageTitle } from "@/components/PageHeader";
 import { SavedView } from "@/components/SavedView";
 import { getMoves, summarize } from "@/lib/content";
+import { getArticles } from "@/lib/learn";
 
 export const metadata: Metadata = { title: "Saved" };
 
 export default async function SavedPage() {
-  const moves = (await getMoves()).map(summarize);
+  const [moves, articles] = await Promise.all([getMoves(), getArticles()]);
   return (
     <>
-      <PageHeader title="Saved" />
-      <SavedView moves={moves} />
+      <PageTitle>Saved</PageTitle>
+      <SavedView moves={moves.map(summarize)} articles={articles.map(({ slug, title, type, dek }) => ({ slug, title, type, dek }))} />
     </>
   );
 }

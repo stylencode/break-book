@@ -2,38 +2,27 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { list, parseCsv } from "./csv";
-import { FAMILIES, familySlug, moveSlug, type Family, type Move, type MoveSummary } from "./types";
+import { parseCsv } from "./csv";
+import { readPublished } from "./firestore-rest";
+import { csvRowToMove, normalizeMove } from "./move-fields";
+import { FAMILIES, familySlug, type Move, type MoveSummary } from "./types";
 
-// Content lives in content/moves.csv for now: the same file the admin's
-// "Import CSV" will accept. It moves to Firestore once the admin is built.
+// Moves come from Firestore once they've been imported in the admin (only
+// Published ones), and from content/moves.csv until then. Edits in the admin
+// show up within a few minutes.
 async function loadMoves(): Promise<Move[]> {
   "use cache";
+  cacheLife("minutes");
+  const remote = await readPublished("moves");
+  if (remote) return remote.map((d) => normalizeMove({ ...d, slug: String(d.slug || d.id) }));
+  return loadMovesFromCsv();
+}
+
+/** The starter moves bundled in the repo. The admin imports these into Firestore. */
+export async function loadMovesFromCsv(): Promise<Move[]> {
+  "use cache";
   const text = await readFile(path.join(process.cwd(), "content", "moves.csv"), "utf8");
-  return parseCsv(text).map((r) => ({
-    slug: r.slug || moveSlug(r.name),
-    name: r.name,
-    otherNames: list(r.other_names),
-    family: (FAMILIES.find((f) => f === r.family) ?? "Footwork") as Family,
-    difficulty: Number(r.difficulty) || 1,
-    curriculumLevel: r.curriculum_level,
-    status: (r.status as Move["status"]) || "Draft",
-    description: r.description,
-    prerequisites: list(r.prerequisites),
-    leadsInto: list(r.leads_into),
-    related: list(r.related_moves),
-    variations: list(r.variations),
-    creditedTo: r.credited_to,
-    sources: list(r.sources),
-    clip: r.clip,
-    thumbnail: r.thumbnail,
-    howTo: list(r.how_to_steps),
-    cues: list(r.cues),
-    mistakes: list(r.common_mistakes),
-    safety: r.safety,
-    drills: list(r.drills),
-    history: r.history,
-  }));
+  return parseCsv(text).map(csvRowToMove);
 }
 
 export async function getMoves() {
@@ -66,6 +55,7 @@ export const summarize = (m: Move): MoveSummary => ({
   family: m.family,
   difficulty: m.difficulty,
   description: m.description,
+  thumbnail: m.thumbnail,
 });
 
 /**

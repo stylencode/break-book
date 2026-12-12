@@ -32,19 +32,43 @@ BreakBook uses its own Firebase project (not FreshCart's).
 1. Create a project in the [Firebase console](https://console.firebase.google.com), add a web app, and copy its config into `.env.local`.
 2. Turn on Email/Password and Google under Authentication.
 3. The project ID is `break-book-aaa41` (set in `.firebaserc`).
-4. Deploy the rules: `npx firebase-tools deploy --only firestore:rules,storage`.
+4. Create the Firestore database (Build > Firestore Database > Create database, production mode).
+5. Publish the rules: paste `firestore.rules` into Firestore > Rules, or run `npx firebase-tools deploy --only firestore:rules`.
 
 | File | What it does |
 | --- | --- |
-| `firestore.rules` | Published content is public. Editors read drafts and write. Admins delete. Each user's saved moves and notes are private to them. |
-| `storage.rules` | Media is public to read. Editors upload MP4/WebM clips and JPG/PNG/WebP images up to 50 MB. |
+| `firestore.rules` | Published moves and articles are public to read. Editors read drafts and write. Admins delete. Each user's saved moves and notes are private to them. |
+| `storage.rules` | Media is public to read. Editors upload MP4/WebM clips and JPG/PNG/WebP images up to 50 MB. Needs the Blaze plan. |
+
+## Admin
+
+The admin is at `/admin`. Editors sign in there with their BreakBook account.
 
 ### Making someone an editor
 
-Roles are Firebase Auth custom claims (`editor` or `admin`), set from a trusted machine with the Admin SDK:
+The first admin is added by hand:
 
-```js
-await getAuth().setCustomUserClaims(uid, { editor: true });
+1. Sign in at `/admin`. The page shows your user ID.
+2. In the Firebase console, open Firestore and add a document to the `editors` collection. Use the user ID as the document ID and give it one field, `role`, set to `admin`.
+3. Reload `/admin`.
+
+After that, admins invite people from **Admin > Editors**:
+
+1. Enter their email and pick a role (Editor or Admin). Firebase emails them a sign-in link. This needs **Authentication > Sign-in method > Email/Password > Email link (passwordless sign-in)** turned on. If it's off, the page gives you a link to send yourself.
+2. They open the link (or sign in with Google using the invited email) and become an editor. From then on they see an **Admin** button on the home page.
+3. Admins can change roles, remove people and cancel invites on the same page. Editors add, edit and publish content; admins can also delete content and manage editors.
+
+Custom claims (`{ editor: true }` or `{ admin: true }` set with the Admin SDK) work too.
+
+### Where content comes from
+
+Until anything is imported, the site reads the starter content in `content/` (moves.csv and learn/*.md). After **Import > Import starter content**, the site reads Firestore instead and shows only entries set to Published. Select entries in the Moves or Articles list to publish many at once. Edits show up within a few minutes. Every save also writes a copy to `revisions`.
+
+### Working locally with emulators
+
+```bash
+npx firebase-tools emulators:start --only auth,firestore
+NEXT_PUBLIC_USE_EMULATORS=1 npm run dev
 ```
 
 ## Design
