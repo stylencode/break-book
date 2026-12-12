@@ -12,8 +12,8 @@ export default async function HomePage() {
   const [moves, motd, history, concepts] = await Promise.all([getMoves(), getMoveOfTheDay(), getArticles("History"), getArticles("Concept")]);
   const contents = [
     ...FAMILIES.map((f) => ({ name: f, href: `/family/${familySlug(f)}`, count: plural(moves.filter((m) => m.family === f).length, "move") })),
-    { name: "History", href: "/learn#history", count: plural(history.length, "story", "stories") },
-    { name: "Concepts", href: "/learn#concepts", count: plural(concepts.length, "idea") },
+    { name: "History", href: "/history", count: plural(history.length, "story", "stories") },
+    { name: "Concepts", href: "/concepts", count: plural(concepts.length, "idea") },
   ];
 
   return (

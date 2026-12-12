@@ -29,7 +29,7 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
   return (
     <article>
       <TopNav
-        back={{ href: "/learn", label: "Learn" }}
+        back={article.type === "Concept" ? { href: "/concepts", label: "Concepts" } : { href: "/history", label: "History" }}
         actions={
           <>
             <Link href={`/notebook/new?from=${article.slug}`} aria-label={`Write a note about ${article.title}`}><EditIcon className="size-[22px]" /></Link>
