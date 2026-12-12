@@ -7,7 +7,9 @@ import { getArticle, getArticles } from "@/lib/learn";
 import { Markdown } from "@/lib/markdown";
 
 export async function generateStaticParams() {
-  return (await getArticles()).map((a) => ({ slug: a.slug }));
+  const slugs = (await getArticles()).map((a) => ({ slug: a.slug }));
+  // Cache Components needs at least one path; an unknown one renders the 404 page.
+  return slugs.length ? slugs : [{ slug: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {

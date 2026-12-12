@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { list } from "./csv";
-import { readCollection } from "./firestore-rest";
+import { readPublished } from "./firestore-rest";
 import { normalizeArticle, type Article } from "./article-fields";
 
 export type { Article };
@@ -35,7 +35,7 @@ function parse(slug: string, text: string): Article {
 async function loadArticles(): Promise<Article[]> {
   "use cache";
   cacheLife("minutes");
-  const remote = await readCollection("articles");
+  const remote = await readPublished("articles");
   const articles = remote ? remote.map((d) => normalizeArticle({ ...d, slug: d.slug || d.id })) : await loadArticlesFromFiles();
   return articles.sort((a, b) => a.type.localeCompare(b.type) || a.order - b.order);
 }

@@ -1,18 +1,22 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { listMoves } from "@/lib/admin-db";
+import { listMoves, setStatus as saveStatus } from "@/lib/admin-db";
 import { STATUSES } from "@/lib/move-fields";
 import { FAMILIES } from "@/lib/types";
 import { Difficulty } from "@/components/Difficulty";
-import { AdminTitle } from "./AdminShell";
+import { AdminTitle, useAdmin } from "./AdminShell";
 import { useLoad } from "./useLoad";
-import { ErrorNote, StatusPill } from "./ui";
+import { BulkBar, checkboxClass, ErrorNote, StatusPill } from "./ui";
 
 const filterClass = "rounded-xl border border-line bg-field px-3 py-2 outline-none focus:ring-2 focus:ring-accent";
 
 export function MovesTable() {
-  const { data: moves = [], error, loading } = useLoad(listMoves);
+  const { user } = useAdmin();
+  const { data: moves = [], error, loading, reload } = useLoad(listMoves);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [family, setFamily] = useState("");
   const [status, setStatus] = useState("");
@@ -27,12 +31,35 @@ export function MovesTable() {
       (!gaps || !m.description || m.howTo.length === 0),
   );
 
+  const allShown = shown.length > 0 && shown.every((m) => selected.has(m.slug));
+  const toggle = (slug: string) =>
+    setSelected((s) => {
+      const next = new Set(s);
+      if (!next.delete(slug)) next.add(slug);
+      return next;
+    });
+
+  async function bulkSet(status: (typeof STATUSES)[number]) {
+    setBusy(true);
+    setSaveError(null);
+    try {
+      await saveStatus("moves", moves.filter((m) => selected.has(m.slug)), status, user);
+      setSelected(new Set());
+      reload();
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <AdminTitle action={<Link href="/admin/moves/edit" className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">New move</Link>}>
         Moves
       </AdminTitle>
       {error && <ErrorNote error={error} />}
+      {saveError && <ErrorNote error={saveError} />}
       <div className="mb-4 flex flex-wrap gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search moves" aria-label="Search moves" className={`${filterClass} w-full sm:w-64`} />
         <select value={family} onChange={(e) => setFamily(e.target.value)} aria-label="Family" className={filterClass}>
@@ -48,6 +75,7 @@ export function MovesTable() {
           Missing content
         </label>
       </div>
+      <BulkBar count={selected.size} busy={busy} onSet={bulkSet} onClear={() => setSelected(new Set())} />
       <p className="mb-2 text-sm text-muted">{loading ? "Loading…" : `${shown.length} of ${moves.length} moves`}</p>
       {!loading && moves.length === 0 && !error && (
         <p className="rounded-2xl border border-line p-5 text-muted">
@@ -59,6 +87,15 @@ export function MovesTable() {
           <table className="w-full text-left text-sm">
             <thead className="bg-chip text-xs tracking-wider text-muted uppercase">
               <tr>
+                <th className="w-10 py-2.5 pl-4">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all shown"
+                    checked={allShown}
+                    onChange={() => setSelected(allShown ? new Set() : new Set(shown.map((m) => m.slug)))}
+                    className={checkboxClass}
+                  />
+                </th>
                 <th className="px-4 py-2.5">Name</th>
                 <th className="px-4 py-2.5">Family</th>
                 <th className="px-4 py-2.5">Difficulty</th>
@@ -69,7 +106,10 @@ export function MovesTable() {
             </thead>
             <tbody className="divide-y divide-line">
               {shown.map((m) => (
-                <tr key={m.slug} className="hover:bg-chip">
+                <tr key={m.slug} className={selected.has(m.slug) ? "bg-chip" : "hover:bg-chip"}>
+                  <td className="py-2.5 pl-4">
+                    <input type="checkbox" aria-label={`Select ${m.name}`} checked={selected.has(m.slug)} onChange={() => toggle(m.slug)} className={checkboxClass} />
+                  </td>
                   <td className="px-4 py-2.5">
                     <Link href={`/admin/moves/edit?slug=${m.slug}`} className="font-semibold hover:underline">{m.name}</Link>
                     {m.otherNames.length > 0 && <span className="block text-xs text-muted">{m.otherNames.join(", ")}</span>}

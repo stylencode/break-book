@@ -22,10 +22,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Reference content. Anyone can read it; editors write; only admins delete.
+    // Reference content. Anyone can read Published entries; editors read
+    // everything and write; only admins delete.
     match /{collection}/{id} {
-      allow read: if collection in ['moves', 'articles', 'families', 'tags'];
-      allow create, update: if collection in ['moves', 'articles', 'families', 'tags'] && isEditor();
+      allow read: if (collection in ['moves', 'articles'] && resource.data.status == 'Published')
+        || collection in ['families', 'tags', 'site'] || isEditor();
+      allow create, update: if collection in ['moves', 'articles', 'families', 'tags', 'site'] && isEditor();
       allow delete: if collection in ['moves', 'articles', 'families', 'tags'] && isAdmin();
     }
 

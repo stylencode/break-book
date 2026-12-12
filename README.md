@@ -37,7 +37,7 @@ BreakBook uses its own Firebase project (not FreshCart's).
 
 | File | What it does |
 | --- | --- |
-| `firestore.rules` | Moves and articles are public to read. Editors write. Admins delete. Each user's saved moves and notes are private to them. |
+| `firestore.rules` | Published moves and articles are public to read. Editors read drafts and write. Admins delete. Each user's saved moves and notes are private to them. |
 | `storage.rules` | Media is public to read. Editors upload MP4/WebM clips and JPG/PNG/WebP images up to 50 MB. Needs the Blaze plan. |
 
 ## Admin
@@ -54,7 +54,7 @@ Admins can also delete content. Custom claims (`{ editor: true }` or `{ admin: t
 
 ### Where content comes from
 
-Until anything is imported, the site reads the starter content in `content/` (moves.csv and learn/*.md). After **Import > Import starter content**, the site reads Firestore instead, and edits show up within a few minutes. Every save also writes a copy to `revisions`.
+Until anything is imported, the site reads the starter content in `content/` (moves.csv and learn/*.md). After **Import > Import starter content**, the site reads Firestore instead and shows only entries set to Published. Select entries in the Moves or Articles list to publish many at once. Edits show up within a few minutes. Every save also writes a copy to `revisions`.
 
 ### Working locally with emulators
 

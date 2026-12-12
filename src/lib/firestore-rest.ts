@@ -29,23 +29,44 @@ function decode(v: Value): unknown {
 const decodeFields = (fields: Record<string, Value>) =>
   Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
 
-export async function readCollection(name: string): Promise<Record<string, unknown>[] | null> {
-  const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  if (!project) return null;
-  const host = process.env.NEXT_PUBLIC_USE_EMULATORS === "1" ? "http://127.0.0.1:8080" : "https://firestore.googleapis.com";
-  const base = `${host}/v1/projects/${project}/databases/(default)/documents/${name}`;
-  const docs: Record<string, unknown>[] = [];
-  let pageToken = "";
+const host = () => (process.env.NEXT_PUBLIC_USE_EMULATORS === "1" ? "http://127.0.0.1:8080" : "https://firestore.googleapis.com");
+const root = () => `${host()}/v1/projects/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+
+/**
+ * True once content has been imported in the admin (the import writes
+ * site/content). Until then the public site uses the files in the repo.
+ */
+async function contentImported(): Promise<boolean> {
+  if (!process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) return false;
   try {
-    do {
-      const res = await fetch(`${base}?pageSize=300${pageToken ? `&pageToken=${pageToken}` : ""}`);
-      if (!res.ok) return null;
-      const body = (await res.json()) as { documents?: { name: string; fields?: Record<string, Value> }[]; nextPageToken?: string };
-      for (const d of body.documents ?? []) docs.push({ id: d.name.split("/").pop(), ...decodeFields(d.fields ?? {}) });
-      pageToken = body.nextPageToken ?? "";
-    } while (pageToken);
+    return (await fetch(`${root()}/site/content`)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reads the Published documents of a collection. Returns null when content
+ * hasn't been imported into Firestore yet, or Firestore can't be reached,
+ * so callers fall back to the content files in the repo.
+ */
+export async function readPublished(name: string): Promise<Record<string, unknown>[] | null> {
+  if (!(await contentImported())) return null;
+  try {
+    const res = await fetch(`${root()}:runQuery`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: name }],
+          where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "Published" } } },
+        },
+      }),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as { document?: { name: string; fields?: Record<string, Value> } }[];
+    return rows.flatMap((r) => (r.document ? [{ id: r.document.name.split("/").pop(), ...decodeFields(r.document.fields ?? {}) }] : []));
   } catch {
     return null;
   }
-  return docs.length ? docs : null;
 }

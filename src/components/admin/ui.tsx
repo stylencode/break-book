@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const PILL: Record<string, string> = {
-  Draft: "bg-chip text-muted",
+  Draft: "border border-line text-muted",
   "In review": "bg-ink text-bg",
   Published: "bg-accent text-on-accent",
 };
@@ -45,3 +45,23 @@ export function Section({ title, children }: { title: string; children: ReactNod
     </section>
   );
 }
+
+const STATUS_OPTIONS = ["Published", "In review", "Draft"] as const;
+
+/** Appears when entries are selected: sets their status in one step. */
+export function BulkBar({ count, busy, onSet, onClear }: { count: number; busy: boolean; onSet: (status: (typeof STATUS_OPTIONS)[number]) => void; onClear: () => void }) {
+  if (count === 0) return null;
+  return (
+    <div className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-ink px-4 py-2.5 text-sm text-bg">
+      <span className="mr-auto font-semibold">{count} selected</span>
+      {STATUS_OPTIONS.map((s) => (
+        <button key={s} type="button" disabled={busy} onClick={() => onSet(s)} className={`rounded-full px-3 py-1.5 font-semibold disabled:opacity-50 ${s === "Published" ? "bg-accent text-on-accent" : "bg-bg/15"}`}>
+          {busy ? "Saving…" : s === "Published" ? "Publish" : `Set to ${s}`}
+        </button>
+      ))}
+      <button type="button" onClick={onClear} className="rounded-full px-3 py-1.5 font-semibold underline">Clear</button>
+    </div>
+  );
+}
+
+export const checkboxClass = "size-4 accent-[var(--accent)]";

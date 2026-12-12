@@ -8,7 +8,9 @@ import { findByName, getMove, getMoves } from "@/lib/content";
 import { familySlug } from "@/lib/types";
 
 export async function generateStaticParams() {
-  return (await getMoves()).map((m) => ({ slug: m.slug }));
+  const slugs = (await getMoves()).map((m) => ({ slug: m.slug }));
+  // Cache Components needs at least one path; an unknown one renders the 404 page.
+  return slugs.length ? slugs : [{ slug: "none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/moves/[slug]">): Promise<Metadata> {

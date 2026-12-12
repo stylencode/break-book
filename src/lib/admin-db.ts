@@ -100,8 +100,21 @@ export async function saveDocs(kind: Kind, items: (Move | Article)[], user: User
         data: item,
       });
     }
+    // Marks the database as the site's source, so the public site stops using the repo files.
+    batch.set(doc(db(), "site", "content"), { updatedAt: serverTimestamp() });
     await batch.commit();
   }
+}
+
+/** Sets the status of many entries at once, keeping everything else. */
+export async function setStatus<T extends Move | Article>(kind: Kind, items: (T & Stamped)[], status: Move["status"], user: User) {
+  const plain = items.map((item) => {
+    const copy: Record<string, unknown> = { ...item, status };
+    delete copy.updatedAt;
+    delete copy.updatedBy;
+    return copy as unknown as Move | Article;
+  });
+  await saveDocs(kind, plain, user, `Set to ${status}`);
 }
 
 export async function docExists(kind: Kind, slug: string) {
