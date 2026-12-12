@@ -1,0 +1,75 @@
+slug,name,other_names,family,difficulty,curriculum_level,status,description,prerequisites,leads_into,related_moves,variations,credited_to,sources,clip,thumbnail,how_to_steps,cues,common_mistakes,safety,drills,history,review_note
+front-rock,Front rock,,Toprock,1,Level 1,Draft,A basic toprock step that steps forward and back on the beat.,,,Back rock|Side rock,,,Storm: Foundation (DVD),,,,,,,,,
+back-rock,Back rock,,Toprock,1,Level 1,Draft,A basic toprock step that steps back and returns to center.,,,Front rock|Side rock,,,Storm: Foundation (DVD),,,,,,,,,
+side-rock,Side rock,,Toprock,1,Level 1,Draft,A basic toprock step that steps out to the side and returns.,,,Front rock|Back rock,,,Storm: Foundation (DVD),,,,,,,,,
+outlaw,Outlaw,,Toprock,1,Level 1,Draft,,,,,,,,,,,,,,,,Needs a description
+2-step-toprock,2-step toprock,Step out|Step to,Toprock,1,Toprock list,Draft,"Step out to one side, step back to center, then the other side.",,,Front rock,,,Storm: Foundation (DVD),,,,,,,,,
+salsa-rock,Salsa rock,Latin rock,Toprock,2,Toprock list,Draft,"A toprock with a Latin-dance flavor, stepping back and across in a steady pattern.",,,Latin hustle,9-point exercise: back|front|twist back,,Storm: Foundation (DVD),,,,,,,,,
+indian-step,Indian step,,Toprock,2,Level 2 and 3,Draft,"A classic toprock with a crossing step and a small kick, done side to side.",,Indian step crossover,,Twist front|Straight front|Big hop|Straight line step over|Crossover,,Storm: Foundation (DVD),,,,,,,,,
+indian-step-crossover,Indian step crossover,,Toprock,2,Toprock list,Draft,An Indian step that crosses over into a kick ball change.,Indian step,,Kick ball change,,,Storm: Foundation (DVD),,,,,,,,,
+kick-ball-change,Kick ball change,,Toprock,1,Level 2,Draft,"Kick, step onto the ball of that foot, then shift weight to the other foot.",,,Indian step crossover,,,,,,,,,,,,
+latin-hustle,Latin hustle,,Toprock,2,Level 2,Draft,A toprock step drawn from Latin hustle social dancing.,,,Salsa rock,,,,,,,,,,,,Check description
+kicks-and-taps,Kicks and taps,,Toprock,1,Level 2,Draft,Kicks and toe taps used to accent the beat inside toprock.,,,,,,,,,,,,,,,
+sailor-step,Sailor step,March step,Toprock,1,Toprock list,Draft,"Alternating steps behind and out, like a sailor's march.",,,,,,Storm: Foundation (DVD),,,,,,,,,Check description
+uprock,Uprock,Rocking|Brooklyn rock,Toprock,2,Level 3,Draft,"A battle dance from 1960s New York where two dancers face off with jerks and burns, without contact.",,,Battle rocking,,,https://en.wikipedia.org/wiki/Uprock,,,,,,,,,
+360-go-down,360 go-down,,Go-downs,1,Level 1,Draft,A full turn that drops you from toprock to the floor.,,6-step,,,,,,,,,,,,,
+corkscrew,Corkscrew,,Go-downs,2,Level 1,Draft,A twisting go-down that winds the body down to the floor.,,6-step,,,,,,,,,,,,,
+brooklyns,Brooklyns,,Go-downs,2,Level 2,Draft,,,,,,,,,,,,,,,,Needs a description
+front-sweep,Front sweep,Sweep go-down,Go-downs,2,Level 2,Draft,A go-down where a leg sweeps in front as you drop to the floor.,,,Back sweep,,,,,,,,,,,,
+back-sweep,Back sweep,,Go-downs,3,Level 3,Draft,A go-down where a leg sweeps behind as you drop to the floor.,,,Front sweep,,,,,,,,,,,,
+house-dive,House dive,,Go-downs,3,Level 3,Draft,A diving go-down borrowed from house dance.,,,,,,,,,,,,,,,
+knee-drop,Knee drop,,Go-downs,2,Level 3,Draft,A controlled drop onto the knees to start floor work.,,,,,,,,,,,,,,,
+slide-down,Slide down,,Go-downs,2,Go-downs list,Draft,A sliding drop from standing to the floor.,,,,,,,,,,,,,,,
+6-step,6-step,,Footwork,2,Level 2,Draft,The core footwork pattern: six steps that circle the body around the hands.,3-step,CC|Coffee grinder|Windmill,5-step|4-step|3-step|2-step footwork,Hop|Extended|Tight,,Storm: Foundation (DVD),,,,,,,,,
+5-step,5-step,,Footwork,2,Footwork list,Draft,A five-step version of the circular footwork pattern.,,,6-step,,,Storm: Foundation (DVD),,,,,,,,,
+4-step,4-step,,Footwork,2,Footwork list,Draft,A four-step version of the circular footwork pattern.,,,6-step,,,Storm: Foundation (DVD),,,,,,,,,
+3-step,3-step,,Footwork,1,Level 1,Draft,A three-step circular footwork pattern and the usual start to footwork.,,6-step,6-step,,,Storm: Foundation (DVD),,,,,,,,,
+2-step-footwork,2-step footwork,,Footwork,2,Level 2 and 3,Draft,A two-step footwork pattern that switches the legs in and out.,,,6-step,,,,,,,,,,,,
+switches,Switches,,Footwork,1,Level 1,Draft,"Footwork that swaps which leg is out in front, back and forth.",,,,,,,,,,,,,,,
+cc,CC,CC's,Footwork,2,Level 1,Draft,"A core footwork step done low, with the legs stepping through as you travel.",,,,Reverse CC|Lock CC,,Storm: Foundation (DVD),,,,,,,,,Check description
+criss-cross,Criss cross,,Footwork,1,Level 1,Draft,Footwork where the legs cross and uncross in front of you.,,,,,,,,,,,,,,,
+grapevine,Grapevine,,Footwork,2,Level 2,Draft,Footwork where the legs weave over and under each other.,,,,,,,,,,,,,,,
+sweeps,Sweeps,,Footwork,2,Level 2 and 3,Draft,A leg sweeps around low on the floor while the hands support you.,,,Coffee grinder|Pretzel,,,,,,,,,,,,
+zulu-spin,Zulu spin,,Footwork,2,Level 2,Draft,A floor spin from the early Bronx era.,,,,,Cholly Rock and Pow Wow,https://en.wikipedia.org/wiki/Breakdancing,,,,,,,,,Check description
+coffee-grinder,Coffee grinder,,Footwork,2,Footwork list,Draft,One extended leg circles under the body while the hands hop over it.,6-step,,,,,Storm: Foundation (DVD),,,,,,,,,
+baby-swipe,Baby swipe,,Footwork,2,Level 2,Draft,"A small, low swipe used to change direction in footwork.",,Swipe,,,,,,,,,,,,,Check description
+russians,Russians,,Footwork,2,Footwork list,Draft,,,,,,,,,,,,,,,,Needs a description
+kareoke,Kareoke,,Footwork,2,Footwork list,Draft,,,,,,,,,,,,,,,,Needs a description and spelling check
+hurricane,Hurricane,,Footwork,3,Footwork list,Draft,,,,,,,,,,,,,,,,Needs a description
+kickout,Kickout,,Footwork,2,Footwork list,Draft,"From footwork, both legs kick out while the hands hold you up.",,Air kickout,,,,,,,,,,,,,
+air-kickout,Air kickout,,Footwork,3,Footwork list,Draft,A kickout where the body leaves the floor.,Kickout,,,,,,,,,,,,,,
+pretzel,Pretzel,Pretzels,Footwork,3,Level 3,Draft,Footwork that ties the legs into a knot and unwinds out of it.,,,,,,,,,,,,,,,
+threads,Threads,,Footwork,3,Footwork list,Draft,Passing a leg through a loop made by your arms or other leg.,,,,,,,,,,,,,,,
+shuffles,Shuffles,,Footwork,3,Level 3,Draft,,,,,,,,,,,,,,,,Needs a description
+knee-rocks,Knee rocks,,Footwork,3,Level 3,Draft,,,,,,,,,,,,,,,,Needs a description
+back-rocks-footwork,Back rocks (footwork),,Footwork,3,Level 3,Draft,,,,,,,,,,,,,,,,Needs a description
+hook-and-sling,Hook and sling,,Footwork,3,Level 3,Draft,,,,,,,,,,,,,,,,Needs a description
+turtle,Turtle,,Freezes,1,Level 1,Draft,Balance on both hands with the elbows in your stomach and the body level.,,Cricket|Handglide,,Turtle variations,,Storm: Foundation (DVD),,,,,,,,,
+headstand,Headstand,,Freezes,1,Level 1,Draft,Balance on the head and hands with the legs up.,,Headspin,,,,,,,,,,,,,
+handstand,Handstand,,Freezes,2,Intro power,Draft,Balance upside down on the hands.,,Hollowback|Handhops|2000,,,,,,,,,,,,,
+baby-freeze,Baby freeze,,Freezes,1,Freezes list,Draft,Balance on the hands and side of the head with a knee resting on the elbow.,,Air baby,,,,Storm: Foundation (DVD),,,,,,,,,
+air-baby,Air baby,,Freezes,3,Freezes list,Draft,A baby freeze with the head off the floor.,Baby freeze,,,,,Storm: Foundation (DVD),,,,,,,,,
+knee-freeze,Knee freeze,,Freezes,1,Freezes list,Draft,,,,,,,,,,,,,,,,Needs a description
+elbow-freeze,Elbow freeze,,Freezes,2,Level 2,Draft,"Balance on one elbow tucked into the side, legs off the floor.",,,,,,Storm: Foundation (DVD),,,,,,,,,
+shoulder-freeze,Shoulder freeze,,Freezes,2,Level 2,Draft,Balance on one shoulder with the legs up in the air.,,,,,,,,,,,,,,,
+chair-freeze,Chair freeze,Chair,Freezes,2,Level 3,Draft,"Balance on one hand with the elbow under the hip, legs crossed as if sitting.",,Windmill,Windmill,,,Storm: Foundation (DVD),,,,,,,,,
+hollowback,Hollowback,,Freezes,4,Level 3,Draft,A handstand or headstand with the back deeply arched and the legs over.,Handstand,,,,,,,,,,,,,,
+air-freeze,Air freeze,Handplant,Freezes,4,Level 3,Draft,Balance on one hand with the body off the floor and the head clear.,,,,,,,,,,,,,,,
+k-kick,K-kick,,Freezes,3,Level 3,Draft,A hand-supported freeze with the legs split in a K shape.,,,,,,,,,,,,,,,Check description
+invert,Invert,,Freezes,3,Freezes list,Draft,"An upside-down freeze on one hand and the elbow, body vertical.",,,,,,Storm: Foundation (DVD),,,,,,,,,
+backspin,Backspin,,Power,2,Intro power,Draft,Spin on the upper back with the legs tucked or extended.,,Windmill,,,,,,,,,,,,,
+gorilla-swing,Gorilla swing,,Power,3,Intro power and Level 3,Draft,,,,,,,,,,,,,,,,Needs a description
+windmill,Windmill,,Power,3,Intermediate power,Draft,Continuous rolls across the back and chest with the legs open in a V.,Backspin|Chair freeze,Halo|Munchmill,,Stabbed|Nutcracker|Barrel|Bellymill|Handcuff,Crazy Legs (Rock Steady Crew),https://en.wikipedia.org/wiki/Windmill_(breakdancing_move),,,,,,,,,
+flare,Flare,,Power,4,Intermediate power,Draft,Legs circle in a wide V while the hands alternate supporting the body.,,Airflare,,,,https://thebreaks.org/articles/power.html,,,,,,,,,
+swipe,Swipe,,Power,3,Intermediate power,Draft,"The body whips around from one side to the other, landing back on the hands and feet.",Baby swipe,,,Master swipe,,,,,,,,,,,
+master-swipe,Master swipe,,Power,4,Intermediate power,Draft,,Swipe,,,,,,,,,,,,,,Needs a description
+headspin,Headspin,,Power,3,Intermediate power,Draft,Spin on the head with the legs up.,Headstand,,,Drill|Ball|Radar|Stop and go,"The Zulus, Swane and Beaver (mid-1970s); continuous: Kid Freeze",https://thebreaks.org/articles/headspin.html,,,,,,,,,
+halo,Halo,,Power,4,Advanced power,Draft,Like a windmill that rides around the head instead of the back.,Windmill,Airflare,,,Icey Ice (New York City Breakers),https://en.wikipedia.org/wiki/Windmill_(breakdancing_move),,,,,,,,,
+munchmill,Munchmill,,Power,4,Advanced power,Draft,,Windmill,,,,,,,,,,,,,,Needs a description
+handglide,Handglide,,Power,3,Advanced power,Draft,Spin flat on one hand with the elbow in the stomach.,Turtle,,,,,,,,,,,,,,
+cricket,Cricket,,Power,4,Advanced power,Draft,Continuous hopping spins on the hands from a turtle position.,Turtle,,,,,,,,,,,,,,
+jackhammer,Jackhammer,,Power,4,Advanced power,Draft,One-handed hops in a turtle-like position.,,,,,,,,,,,,,,,Check description
+1990,1990,,Power,5,Advanced power,Draft,A spin on one hand in a handstand.,Handstand,,2000,,,https://thebreaks.org/articles/power.html,,,,,,,,,
+2000,2000,,Power,5,Advanced power,Draft,A spin in a handstand with both hands stacked on the floor.,1990,,,,,,,,,,,,,,
+handhops,Handhops,,Power,4,Advanced power,Draft,Hopping on the hands in a handstand.,Handstand,,,,,,,,,,,,,,
+airflare,Airflare,,Power,5,Not in curriculum,Draft,"A flare done in the air, rotating on alternating hands.",Flare|Halo,,,,"Paulo Nunes (basic, as airtwist); continuous: Pablo Flores",https://en.wikipedia.org/wiki/Airflare,,,,,,,,,

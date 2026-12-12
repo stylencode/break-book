@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Roles come from Firebase Auth custom claims: { admin: true } or { editor: true }.
+// Set them with the Admin SDK (see README, "Making someone an editor").
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isEditor() { return signedIn() && (request.auth.token.editor == true || isAdmin()); }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Public reference content. Anyone can read published entries;
+    // editors can read drafts and write. Only admins can delete.
+    match /{collection}/{id} {
+      allow read: if collection in ['moves', 'concepts', 'families', 'tags']
+        && (resource.data.status == 'Published' || isEditor());
+      allow create, update: if collection in ['moves', 'concepts', 'families', 'tags'] && isEditor();
+      allow delete: if collection in ['moves', 'concepts', 'families', 'tags'] && isAdmin();
+    }
+
+    // Revision history for content, written by editors, never edited after.
+    match /revisions/{id} {
+      allow read: if isEditor();
+      allow create: if isEditor() && request.resource.data.editor == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Each person's own saved moves and notebook. Private to them.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+      match /saved/{moveId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /notes/{noteId} {
+        allow read, write: if isOwner(uid)
+          && (request.method == 'delete' || request.resource.data.body is string && request.resource.data.body.size() <= 20000);
+      }
+    }
+  }
+}

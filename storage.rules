@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isEditor() {
+      return request.auth != null && (request.auth.token.editor == true || request.auth.token.admin == true);
+    }
+
+    // Move clips and images from the admin media library: public read, editors upload.
+    match /media/{allPaths=**} {
+      allow read: if true;
+      allow write: if isEditor()
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('(video/(mp4|webm))|(image/(jpeg|png|webp))');
+      allow delete: if isEditor();
+    }
+  }
+}
