@@ -15,7 +15,7 @@ export function ReviewCards({ moves }: { moves: ReviewMove[] }) {
   const notes = useSyncExternalStore(notesStore.subscribe, notesStore.all, () => NO_NOTES);
   const deck = keys.flatMap((k) => moves.filter((m) => m.slug === k));
   const [i, setI] = useState(0);
-  if (deck.length === 0) return <p className="mt-6 text-muted">No saved moves to review. <Link href="/browse" className="font-semibold text-ink underline">Browse moves</Link></p>;
+  if (deck.length === 0) return <p className="mt-6 text-muted">No saved moves to review. <Link href="/bb" className="font-semibold text-ink underline">Browse moves</Link></p>;
   const card = deck[Math.min(i, deck.length - 1)];
   const points = card.cues.length ? card.cues : card.howTo.slice(0, 3);
   const mine = notes.filter((n) => noteTags(n.body).includes(card.slug));

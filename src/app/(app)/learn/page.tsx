@@ -21,7 +21,7 @@ export default async function LearnPage() {
   const [history, concepts, timeline] = await Promise.all([getArticles("History"), getArticles("Concept"), getTimeline()]);
   return (
     <>
-      <TopNav back={{ href: "/browse", label: "Browse" }} />
+      <TopNav back={{ href: "/bb", label: "Browse" }} />
       <header className="mt-2 mb-6">
         <h1 className="font-display text-[44px] leading-none tracking-[1px] uppercase">Learn</h1>
         <p className="mt-2 text-base leading-[22px] text-muted">Where breaking comes from, and the ideas that hold it together.</p>

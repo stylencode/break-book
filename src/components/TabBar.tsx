@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { BrowseIcon, NotebookIcon, SavedIcon, SearchIcon } from "./icons";
 
 const TABS = [
-  { href: "/browse", label: "Browse", Icon: BrowseIcon },
+  { href: "/bb", label: "Browse", Icon: BrowseIcon },
   { href: "/search", label: "Search", Icon: SearchIcon },
   { href: "/saved", label: "Saved", Icon: SavedIcon },
   { href: "/notebook", label: "Notebook", Icon: NotebookIcon },
@@ -13,7 +13,7 @@ const TABS = [
 export function TabBar() {
   const path = usePathname();
   const active = (href: string) =>
-    href === "/browse" ? path === "/browse" || path.startsWith("/family") || path.startsWith("/moves") || path.startsWith("/learn") : path.startsWith(href);
+    href === "/bb" ? path === "/bb" || path.startsWith("/family") || path.startsWith("/moves") || path.startsWith("/learn") : path.startsWith(href);
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-md">

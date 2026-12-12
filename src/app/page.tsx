@@ -43,7 +43,7 @@ export default async function WelcomePage() {
           <nav className="flex items-center gap-1 sm:gap-3">
             <a href="#features" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Features</a>
             <a href="#install" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Install</a>
-            <Link href="/browse" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-accent">Open app</Link>
+            <Link href="/bb" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-accent">Open app</Link>
           </nav>
         </div>
       </header>
@@ -68,7 +68,7 @@ export default async function WelcomePage() {
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <InstallButton className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-4 font-display text-xl tracking-wide text-black uppercase shadow-[0_0_40px_-8px] shadow-accent/70 transition hover:-translate-y-0.5 active:scale-[0.98]" />
-              <Link href="/browse" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-4 font-display text-xl tracking-wide uppercase transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
+              <Link href="/bb" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-4 font-display text-xl tracking-wide uppercase transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
                 Try it in the browser →
               </Link>
             </div>
@@ -197,7 +197,7 @@ export default async function WelcomePage() {
       <footer className="border-t border-white/10 px-5 py-10 text-center text-xs text-white/45">
         <span className="text-white"><Logo /></span>
         <p className="mt-4">Made for the cypher. Move clips and sources are credited on each move&apos;s page.</p>
-        <Link href="/browse" className="mt-3 inline-block font-semibold text-white/70 underline underline-offset-4 hover:text-accent">Open BreakBook</Link>
+        <Link href="/bb" className="mt-3 inline-block font-semibold text-white/70 underline underline-offset-4 hover:text-accent">Open BreakBook</Link>
       </footer>
     </div>
   );

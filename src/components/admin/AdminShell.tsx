@@ -142,7 +142,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             {TEAM.map(link)}
           </nav>
           <div className="hidden gap-1 px-4 pb-6 lg:grid">
-            <Link href="/browse" target="_blank" className="flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-sm hover:bg-chip">
+            <Link href="/bb" target="_blank" className="flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-sm hover:bg-chip">
               <ExternalIcon className="size-4" /> View live app
             </Link>
             <button type="button" onClick={() => signOut(firebaseAuth())} className="flex items-center gap-3 truncate rounded-[10px] px-2.5 py-2 text-left text-sm text-muted hover:bg-chip">
