@@ -59,6 +59,20 @@ export default async function BrowsePage() {
         </ul>
       </section>
 
+      <section className="mt-8" aria-labelledby="learn">
+        <h2 id="learn" className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">Learn</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/learn#history" className="rounded-xl bg-ink p-4 text-bg hover:opacity-90">
+            <span className="block font-display text-2xl uppercase">History</span>
+            <span className="text-sm opacity-80">Bronx to the Olympics</span>
+          </Link>
+          <Link href="/learn#concepts" className="rounded-xl bg-accent p-4 text-on-accent hover:opacity-90">
+            <span className="block font-display text-2xl uppercase">Concepts</span>
+            <span className="text-sm opacity-80">Cypher, flow, stacks…</span>
+          </Link>
+        </div>
+      </section>
+
       <section className="mt-8" aria-labelledby="start">
         <h2 id="start" className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">Start here</h2>
         <ul className="grid gap-2">
