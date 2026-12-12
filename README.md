@@ -46,11 +46,19 @@ The admin is at `/admin`. Editors sign in there with their BreakBook account.
 
 ### Making someone an editor
 
-1. Have them sign in at `/admin`. The page shows their user ID.
-2. In the Firebase console, open Firestore and add a document to the `editors` collection. Use their user ID as the document ID and give it one field, `role`, set to `admin` or `editor`.
-3. They reload `/admin`.
+The first admin is added by hand:
 
-Admins can also delete content. Custom claims (`{ editor: true }` or `{ admin: true }` set with the Admin SDK) work too.
+1. Sign in at `/admin`. The page shows your user ID.
+2. In the Firebase console, open Firestore and add a document to the `editors` collection. Use the user ID as the document ID and give it one field, `role`, set to `admin`.
+3. Reload `/admin`.
+
+After that, admins invite people from **Admin > Editors**:
+
+1. Enter their email and pick a role (Editor or Admin). Firebase emails them a sign-in link. This needs **Authentication > Sign-in method > Email/Password > Email link (passwordless sign-in)** turned on. If it's off, the page gives you a link to send yourself.
+2. They open the link (or sign in with Google using the invited email) and become an editor. From then on they see an **Admin** button on the home page.
+3. Admins can change roles, remove people and cancel invites on the same page. Editors add, edit and publish content; admins can also delete content and manage editors.
+
+Custom claims (`{ editor: true }` or `{ admin: true }` set with the Admin SDK) work too.
 
 ### Where content comes from
 

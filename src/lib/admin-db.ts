@@ -4,11 +4,16 @@
 import {
   collection,
   connectFirestoreEmulator,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
   getFirestore,
+  query,
   serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
   writeBatch,
   type Firestore,
 } from "firebase/firestore";
@@ -119,4 +124,101 @@ export async function setStatus<T extends Move | Article>(kind: Kind, items: (T 
 
 export async function docExists(kind: Kind, slug: string) {
   return (await getDoc(doc(db(), kind, slug))).exists();
+}
+
+export type Revision = { id: string; note: string; editorEmail: string; at?: Date; data: Record<string, unknown> };
+
+/** The latest saves of one entry, newest first. */
+export async function listRevisions(kind: Kind, slug: string, max = 6): Promise<Revision[]> {
+  const q = query(collection(db(), "revisions"), where("collection", "==", kind), where("docId", "==", slug));
+  const snap = await getDocs(q);
+  return snap.docs
+    .map((d) => ({ id: d.id, note: d.data().note ?? "", editorEmail: d.data().editorEmail ?? "", at: d.data().at?.toDate?.(), data: d.data().data ?? {} }))
+    .sort((a, b) => +(b.at ?? 0) - +(a.at ?? 0))
+    .slice(0, max);
+}
+
+/** Deletes an entry (admins only), keeping a final revision so it can be brought back. */
+export async function deleteEntry(kind: Kind, item: Move | Article, user: User) {
+  const batch = writeBatch(db());
+  batch.set(doc(collection(db(), "revisions")), {
+    collection: kind,
+    docId: item.slug,
+    editor: user.uid,
+    editorEmail: user.email ?? "",
+    note: "Deleted",
+    at: serverTimestamp(),
+    data: item,
+  });
+  batch.delete(doc(db(), kind, item.slug));
+  batch.set(doc(db(), "site", "content"), { updatedAt: serverTimestamp() });
+  await batch.commit();
+}
+
+// ---- Team: editors and invites ----
+
+export type Editor = { uid: string; email: string; role: "admin" | "editor"; addedAt?: Date };
+export type Invite = { email: string; role: "admin" | "editor"; invitedByEmail: string; createdAt?: Date };
+
+export const inviteId = (email: string) => email.trim().toLowerCase();
+
+export async function listTeam(): Promise<{ editors: Editor[]; invites: Invite[] }> {
+  const [e, i] = await Promise.all([getDocs(collection(db(), "editors")), getDocs(collection(db(), "invites"))]);
+  return {
+    editors: e.docs
+      .map((d) => ({ uid: d.id, email: d.data().email ?? "", role: d.data().role === "admin" ? ("admin" as const) : ("editor" as const), addedAt: d.data().addedAt?.toDate?.() }))
+      .sort((a, b) => a.email.localeCompare(b.email)),
+    invites: i.docs
+      .map((d) => ({ email: d.id, role: d.data().role === "admin" ? ("admin" as const) : ("editor" as const), invitedByEmail: d.data().invitedByEmail ?? "", createdAt: d.data().createdAt?.toDate?.() }))
+      .sort((a, b) => a.email.localeCompare(b.email)),
+  };
+}
+
+export async function createInvite(email: string, role: Invite["role"], user: User) {
+  const id = inviteId(email);
+  await setDoc(doc(db(), "invites", id), { email: id, role, invitedBy: user.uid, invitedByEmail: user.email ?? "", createdAt: serverTimestamp() });
+}
+
+export async function revokeInvite(email: string) {
+  await deleteDoc(doc(db(), "invites", inviteId(email)));
+}
+
+export async function setEditorRole(uid: string, role: Editor["role"]) {
+  await updateDoc(doc(db(), "editors", uid), { role });
+}
+
+export async function removeEditor(uid: string) {
+  await deleteDoc(doc(db(), "editors", uid));
+}
+
+/**
+ * If someone invited this person's (verified) email, makes them an editor and
+ * clears the invite. Returns the new role, or null when there's no invite.
+ */
+export async function acceptInvite(user: User): Promise<Role> {
+  if (!user.email || !user.emailVerified) return null;
+  const ref = doc(db(), "invites", inviteId(user.email));
+  let invite;
+  try {
+    invite = await getDoc(ref);
+  } catch {
+    return null;
+  }
+  if (!invite.exists()) return null;
+  const role = invite.data().role === "admin" ? "admin" : "editor";
+  const batch = writeBatch(db());
+  batch.set(doc(db(), "editors", user.uid), { role, email: user.email, invitedBy: invite.data().invitedBy ?? "", addedAt: serverTimestamp() });
+  batch.delete(ref);
+  await batch.commit();
+  return role;
+}
+
+/** Fills in the email on an editor document made by hand in the console. */
+export async function rememberEditorEmail(user: User) {
+  try {
+    const snap = await getDoc(doc(db(), "editors", user.uid));
+    if (snap.exists() && !snap.data().email && user.email) await updateDoc(snap.ref, { email: user.email });
+  } catch {
+    // Older rules don't allow this. It's only cosmetic, so ignore.
+  }
 }

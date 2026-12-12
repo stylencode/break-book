@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { firebaseAuth, firebaseConfigured } from "@/lib/firebase";
-import { DatabaseUnreachable, getRole, type Role } from "@/lib/admin-db";
+import { acceptInvite, DatabaseUnreachable, getRole, rememberEditorEmail, type Role } from "@/lib/admin-db";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { SignInForm } from "@/components/SignInForm";
+import { ExternalIcon, FileIcon, HomeIcon, ImageIcon, PersonIcon, TagIcon, UsersIcon } from "@/components/icons";
+import { PrimaryButton, SecondaryButton } from "./ui";
 
 type Session = { user: User; role: Exclude<Role, null> };
 const AdminContext = createContext<Session | null>(null);
@@ -21,12 +22,15 @@ export function useAdmin(): Session {
 
 type State = { status: "loading" } | { status: "signed-out" } | { status: "no-role"; user: User } | { status: "no-database"; user: User } | { status: "ok"; session: Session };
 
-const NAV = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/moves", label: "Moves" },
-  { href: "/admin/articles", label: "Articles" },
-  { href: "/admin/import", label: "Import" },
+type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }>; match?: string[] };
+const CONTENT: NavItem[] = [
+  { href: "/admin", label: "Dashboard", icon: HomeIcon },
+  { href: "/admin/moves", label: "Moves", icon: PersonIcon, match: ["/admin/moves", "/admin/import"] },
+  { href: "/admin/articles", label: "Concepts & history", icon: FileIcon },
+  { href: "/admin/media", label: "Media library", icon: ImageIcon },
+  { href: "/admin/families", label: "Families & tags", icon: TagIcon },
 ];
+const TEAM: NavItem[] = [{ href: "/admin/editors", label: "Editors", icon: UsersIcon }];
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(firebaseConfigured ? { status: "loading" } : { status: "signed-out" });
@@ -38,7 +42,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
       if (!user) return setState({ status: "signed-out" });
       setState({ status: "loading" });
       try {
-        const role = await getRole(user);
+        const role = (await getRole(user)) ?? (await acceptInvite(user));
+        if (role) rememberEditorEmail(user);
         setState(role ? { status: "ok", session: { user, role } } : { status: "no-role", user });
       } catch (e) {
         if (!(e instanceof DatabaseUnreachable)) throw e;
@@ -52,10 +57,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (state.status === "signed-out")
     return (
       <Centered>
-        <div className="mb-6 text-center">
-          <Logo size="large" />
-          <p className="mt-2 text-sm font-semibold tracking-widest text-muted uppercase">Editor sign-in</p>
+        <div className="mb-8 flex items-center gap-2.5">
+          <Logo />
+          <AdminTag />
         </div>
+        <h1 className="mb-1 text-[28px] font-bold">Editor sign-in</h1>
+        <p className="mb-6 text-sm text-muted">Sign in with the account you were invited with.</p>
         <SignInForm onDone={() => {}} />
       </Centered>
     );
@@ -64,17 +71,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <Centered>
         <Logo />
-        <h1 className="mt-6 font-display text-3xl uppercase">The database isn&apos;t set up yet</h1>
+        <h1 className="mt-8 text-[28px] font-bold">The database isn&apos;t set up yet</h1>
         <p className="mt-2 text-muted">Signed in as {state.user.email}, but Firestore didn&apos;t answer. In the Firebase console:</p>
         <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
           <li>Open Firestore Database and click Create database (production mode).</li>
           <li>On the Rules tab, paste the contents of <code className="rounded bg-chip px-1">firestore.rules</code> and publish.</li>
           <li>Add a document to the <code className="rounded bg-chip px-1">editors</code> collection with this ID and a field <code className="rounded bg-chip px-1">role</code> set to <code className="rounded bg-chip px-1">admin</code>:</li>
         </ol>
-        <p className="mt-3 rounded-xl bg-chip p-3 font-mono text-sm break-all select-all">{state.user.uid}</p>
+        <p className="mt-3 rounded-[10px] bg-chip p-3 font-mono text-sm break-all select-all">{state.user.uid}</p>
         <div className="mt-6 flex gap-3">
-          <button type="button" onClick={() => location.reload()} className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">Reload</button>
-          <button type="button" onClick={() => signOut(firebaseAuth())} className="rounded-full border border-line px-4 py-2 font-semibold">Sign out</button>
+          <PrimaryButton onClick={() => location.reload()}>Reload</PrimaryButton>
+          <SecondaryButton onClick={() => signOut(firebaseAuth())}>Sign out</SecondaryButton>
         </div>
       </Centered>
     );
@@ -83,65 +90,77 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <Centered>
         <Logo />
-        <h1 className="mt-6 font-display text-3xl uppercase">You&apos;re not an editor yet</h1>
+        <h1 className="mt-8 text-[28px] font-bold">You&apos;re not an editor yet</h1>
         <p className="mt-2 text-muted">
-          Signed in as {state.user.email}. To give this account editor access, open the Firebase console, go to Firestore,
-          and add a document to the <code className="rounded bg-chip px-1">editors</code> collection with this ID:
+          Signed in as {state.user.email}. Ask an admin to invite this email from the Editors page, then open the invite link they send you.
         </p>
-        <p className="mt-3 rounded-xl bg-chip p-3 font-mono text-sm break-all select-all">{state.user.uid}</p>
-        <p className="mt-2 text-sm text-muted">
-          Give it one field, <code className="rounded bg-chip px-1">role</code>, set to <code className="rounded bg-chip px-1">admin</code> or{" "}
-          <code className="rounded bg-chip px-1">editor</code>. Then reload this page.
-        </p>
+        {!state.user.emailVerified && (
+          <p className="mt-3 text-sm text-muted">
+            Invites only work once your email is confirmed. Sign in with Google, or use the link in the invite email.
+          </p>
+        )}
+        <details className="mt-4 text-sm text-muted">
+          <summary className="cursor-pointer font-semibold text-ink">Setting up the first admin?</summary>
+          <p className="mt-2">
+            In the Firebase console, add a document to the <code className="rounded bg-chip px-1">editors</code> collection with this ID and a field{" "}
+            <code className="rounded bg-chip px-1">role</code> set to <code className="rounded bg-chip px-1">admin</code>:
+          </p>
+          <p className="mt-2 rounded-[10px] bg-chip p-3 font-mono break-all select-all">{state.user.uid}</p>
+        </details>
         <div className="mt-6 flex gap-3">
-          <button type="button" onClick={() => location.reload()} className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">Reload</button>
-          <button type="button" onClick={() => signOut(firebaseAuth())} className="rounded-full border border-line px-4 py-2 font-semibold">Sign out</button>
+          <PrimaryButton onClick={() => location.reload()}>Reload</PrimaryButton>
+          <SecondaryButton onClick={() => signOut(firebaseAuth())}>Sign out</SecondaryButton>
         </div>
       </Centered>
     );
 
   const { session } = state;
+  const isActive = (n: NavItem) => (n.href === "/admin" ? pathname === "/admin" : (n.match ?? [n.href]).some((m) => pathname.startsWith(m)));
+  const link = (n: NavItem) => (
+    <Link
+      key={n.href}
+      href={n.href}
+      aria-current={isActive(n) ? "page" : undefined}
+      className={`flex shrink-0 items-center gap-3 rounded-[10px] px-2.5 py-2.5 text-[15px] ${isActive(n) ? "bg-surface font-bold shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : "hover:bg-chip"}`}
+    >
+      <n.icon className="size-[18px] shrink-0" />
+      {n.label}
+    </Link>
+  );
   return (
     <AdminContext value={session}>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-          <Link href="/admin" className="flex items-center gap-2">
-            <Logo />
-            <span className="rounded bg-ink px-1.5 py-0.5 text-xs font-bold tracking-wider text-bg uppercase">Admin</span>
-          </Link>
-          <nav className="order-last flex w-full gap-1 overflow-x-auto text-sm font-semibold sm:order-none sm:w-auto">
-            {NAV.map((n) => {
-              const active = n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href);
-              return (
-                <Link key={n.href} href={n.href} className={`rounded-full px-3 py-1.5 ${active ? "bg-ink text-bg" : "text-muted hover:bg-chip"}`}>
-                  {n.label}
-                </Link>
-              );
-            })}
+      <div className="min-h-dvh lg:flex">
+        <aside className="border-b border-line bg-field lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[248px] lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
+          <div className="flex items-center gap-2.5 px-6 pt-6 pb-4 lg:pb-7">
+            <Link href="/admin" aria-label="Admin home"><Logo /></Link>
+            <AdminTag />
+          </div>
+          <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-4 pb-3 lg:block lg:flex-1 lg:overflow-visible lg:pb-0">
+            <p className="hidden px-0 pb-2 text-[11px] font-bold tracking-[1.2px] text-muted uppercase lg:block">Content</p>
+            {CONTENT.map(link)}
+            <p className="hidden pt-6 pb-2 text-[11px] font-bold tracking-[1.2px] text-muted uppercase lg:block">Team</p>
+            {TEAM.map(link)}
           </nav>
-          <div className="ml-auto flex items-center gap-2 text-sm">
-            <Link href="/" className="rounded-full px-3 py-1.5 font-semibold text-muted hover:bg-chip">View site</Link>
-            <ThemeToggle />
-            <button type="button" onClick={() => signOut(firebaseAuth())} title={session.user.email ?? ""} className="rounded-full border border-line px-3 py-1.5 font-semibold">
-              Sign out
+          <div className="hidden gap-1 px-4 pb-6 lg:grid">
+            <Link href="/" target="_blank" className="flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-sm hover:bg-chip">
+              <ExternalIcon className="size-4" /> View live app
+            </Link>
+            <button type="button" onClick={() => signOut(firebaseAuth())} className="flex items-center gap-3 truncate rounded-[10px] px-2.5 py-2 text-left text-sm text-muted hover:bg-chip">
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-bg">{(session.user.email ?? "?")[0].toUpperCase()}</span>
+              <span className="truncate">Sign out {session.user.email}</span>
             </button>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-6">{children}</main>
+        </aside>
+        <main className="min-w-0 flex-1 px-5 pt-6 pb-16 sm:px-10 lg:pt-9">{children}</main>
+      </div>
     </AdminContext>
   );
 }
 
-function Centered({ children }: { children: ReactNode }) {
-  return <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-10">{children}</main>;
+function AdminTag() {
+  return <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold tracking-[1px] text-bg uppercase">Admin</span>;
 }
 
-export function AdminTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="font-display text-4xl uppercase">{children}</h1>
-      {action}
-    </div>
-  );
+function Centered({ children }: { children: ReactNode }) {
+  return <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-10">{children}</main>;
 }

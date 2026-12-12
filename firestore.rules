@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Editors are people with a document at /editors/{their uid}, or with an
-// { editor: true } or { admin: true } custom claim. Add the document by hand
-// in the Firebase console (see README, "Making someone an editor").
+// { editor: true } or { admin: true } custom claim. The first admin is added
+// by hand in the Firebase console; after that, admins invite people from
+// the Editors page (see README, "Making someone an editor").
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -16,17 +17,39 @@ service cloud.firestore {
     }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Who can edit. Each person can check their own entry; only the console can change it.
+    // The signed-in person's email, only once Firebase has verified it
+    // (Google accounts and email sign-in links are verified).
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true ? request.auth.token.email.lower() : '';
+    }
+    function validRole(data) { return data.role in ['editor', 'admin']; }
+
+    // Who can edit. Admins add people by inviting their email; the invitee
+    // turns the invite into an editor entry for their own account.
     match /editors/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow write: if false;
+      allow create: if validRole(request.resource.data) && (isAdmin()
+        || (isOwner(uid) && verifiedEmail() != ''
+          && exists(/databases/$(database)/documents/invites/$(verifiedEmail()))
+          && get(/databases/$(database)/documents/invites/$(verifiedEmail())).data.role == request.resource.data.role));
+      // Admins change other people's roles. Anyone may fill in their own email.
+      allow update: if (isAdmin() && !isOwner(uid) && validRole(request.resource.data))
+        || (isOwner(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email'])
+          && request.resource.data.email == request.auth.token.email);
+      allow delete: if isAdmin() && !isOwner(uid);
+    }
+
+    // Pending invites, keyed by lowercased email.
+    match /invites/{email} {
+      allow read, delete: if isAdmin() || (verifiedEmail() != '' && verifiedEmail() == email);
+      allow create, update: if isAdmin() && validRole(request.resource.data) && request.resource.data.email == email;
     }
 
     // Reference content. Anyone can read Published entries; editors read
     // everything and write; only admins delete.
     match /{collection}/{id} {
-      allow read: if (collection in ['moves', 'articles'] && resource.data.status == 'Published')
-        || collection in ['families', 'tags', 'site'] || isEditor();
+      allow read: if (collection in ['moves', 'articles'] && (resource.data.status == 'Published' || isEditor()))
+        || collection in ['families', 'tags', 'site'];
       allow create, update: if collection in ['moves', 'articles', 'families', 'tags', 'site'] && isEditor();
       allow delete: if collection in ['moves', 'articles', 'families', 'tags'] && isAdmin();
     }

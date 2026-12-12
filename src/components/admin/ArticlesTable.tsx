@@ -2,10 +2,27 @@
 import Link from "next/link";
 import { useState } from "react";
 import { listArticles, setStatus } from "@/lib/admin-db";
+import { STATUSES } from "@/lib/move-fields";
 import type { Move } from "@/lib/types";
-import { AdminTitle, useAdmin } from "./AdminShell";
+import { PlusIcon } from "@/components/icons";
+import { useAdmin } from "./AdminShell";
 import { useLoad } from "./useLoad";
-import { BulkBar, checkboxClass, ErrorNote, StatusPill } from "./ui";
+import {
+  AdminHeader,
+  BulkBar,
+  checkboxClass,
+  edited,
+  errorText,
+  ErrorNote,
+  filterClass,
+  PrimaryButton,
+  RowMenu,
+  SearchBox,
+  StatusPill,
+  tableWrap,
+  tdClass,
+  thClass,
+} from "./ui";
 
 export function ArticlesTable() {
   const { user } = useAdmin();
@@ -13,6 +30,9 @@ export function ArticlesTable() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("");
+  const [status, setStatusFilter] = useState("");
   const toggle = (slug: string) =>
     setSelected((s) => {
       const next = new Set(s);
@@ -20,66 +40,109 @@ export function ArticlesTable() {
       return next;
     });
 
-  async function bulkSet(status: Move["status"]) {
+  async function bulkSet(next: Move["status"], slugs = selected) {
     setBusy(true);
     setSaveError(null);
     try {
-      await setStatus("articles", articles.filter((a) => selected.has(a.slug)), status, user);
+      await setStatus("articles", articles.filter((a) => slugs.has(a.slug)), next, user);
       setSelected(new Set());
       reload();
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
+      setSaveError(errorText(e));
     } finally {
       setBusy(false);
     }
   }
 
-  const allSelected = articles.length > 0 && articles.every((a) => selected.has(a.slug));
+  const needle = q.trim().toLowerCase();
+  const shown = articles.filter(
+    (a) => (!needle || a.title.toLowerCase().includes(needle) || a.dek.toLowerCase().includes(needle)) && (!type || a.type === type) && (!status || a.status === status),
+  );
+  const allShown = shown.length > 0 && shown.every((a) => selected.has(a.slug));
   return (
     <>
-      <AdminTitle action={<Link href="/admin/articles/edit" className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">New article</Link>}>
-        Articles
-      </AdminTitle>
+      <AdminHeader
+        crumbs={["Content", "Concepts & history"]}
+        title="Concepts & history"
+        subtitle="Articles in the Learn section. Drafts stay hidden until published."
+        actions={<PrimaryButton href="/admin/articles/edit"><PlusIcon className="size-4" /> New article</PrimaryButton>}
+      />
       {error && <ErrorNote error={error} />}
       {saveError && <ErrorNote error={saveError} />}
-      {articles.length > 0 && (
-        <label className="mb-3 flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(articles.map((a) => a.slug)))} className={checkboxClass} />
-          Select all
-        </label>
-      )}
-      <BulkBar count={selected.size} busy={busy} onSet={bulkSet} onClear={() => setSelected(new Set())} />
+      <div className="mb-6 flex flex-wrap gap-2.5">
+        <SearchBox value={q} onChange={setQ} placeholder="Search articles" />
+        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type" className={filterClass}>
+          <option value="">Type: All</option>
+          <option value="Concept">Concepts</option>
+          <option value="History">History</option>
+        </select>
+        <select value={status} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Status" className={filterClass}>
+          <option value="">Status: All</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
+      <BulkBar count={selected.size} busy={busy} onSet={(s) => bulkSet(s)} onClear={() => setSelected(new Set())} />
       {loading && <p className="text-muted">Loading…</p>}
       {!loading && articles.length === 0 && !error && (
-        <p className="rounded-2xl border border-line p-5 text-muted">
+        <p className="rounded-[14px] border border-line bg-surface p-5 text-muted">
           No articles in the database yet. <Link href="/admin/import" className="font-semibold text-ink underline decoration-accent decoration-2">Import the starter content</Link> to begin.
         </p>
       )}
-      {(["History", "Concept"] as const).map((type) => {
-        const rows = articles.filter((a) => a.type === type);
-        if (rows.length === 0) return null;
-        return (
-          <section key={type} className="mb-6">
-            <h2 className="mb-2 text-sm font-bold tracking-wider text-muted uppercase">{type === "History" ? "History" : "Concepts"}</h2>
-            <ul className="divide-y divide-line rounded-2xl border border-line">
-              {rows.map((a) => (
-                <li key={a.slug} className={`flex items-center ${selected.has(a.slug) ? "bg-chip" : ""}`}>
-                  <input type="checkbox" aria-label={`Select ${a.title}`} checked={selected.has(a.slug)} onChange={() => toggle(a.slug)} className={`${checkboxClass} ml-4`} />
-                  <Link href={`/admin/articles/edit?slug=${a.slug}`} className="flex flex-1 items-center gap-3 px-4 py-3 hover:bg-chip">
-                    <span className="w-6 font-display text-muted">{String(a.order).padStart(2, "0")}</span>
-                    <span className="flex-1">
-                      <span className="font-semibold">{a.title}</span>
-                      <span className="block text-sm text-muted line-clamp-1">{a.dek}</span>
-                    </span>
-                    <span className="hidden text-sm text-muted sm:inline">{a.updatedAt?.toLocaleDateString()}</span>
-                    <StatusPill status={a.status ?? "Draft"} />
-                  </Link>
-                </li>
+      {shown.length > 0 && (
+        <div className={tableWrap}>
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line bg-field">
+              <tr>
+                <th className="w-10 py-3.5 pl-5">
+                  <input type="checkbox" aria-label="Select all shown" checked={allShown} onChange={() => setSelected(allShown ? new Set() : new Set(shown.map((a) => a.slug)))} className={checkboxClass} />
+                </th>
+                <th className={thClass}>Article</th>
+                <th className={thClass}>Type</th>
+                <th className={thClass}>Order</th>
+                <th className={thClass}>Status</th>
+                <th className={thClass}>Linked moves</th>
+                <th className={thClass}>Last edited</th>
+                <th className="w-12"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {shown.map((a) => (
+                <tr key={a.slug} className={selected.has(a.slug) ? "bg-chip" : "hover:bg-field"}>
+                  <td className="py-3 pl-5">
+                    <input type="checkbox" aria-label={`Select ${a.title}`} checked={selected.has(a.slug)} onChange={() => toggle(a.slug)} className={checkboxClass} />
+                  </td>
+                  <td className="px-5 py-3">
+                    <Link href={`/admin/articles/edit?slug=${a.slug}`} className="block font-bold hover:underline">{a.title}</Link>
+                    <span className="line-clamp-1 max-w-md text-xs text-muted">{a.dek}</span>
+                  </td>
+                  <td className={tdClass}>{a.type}</td>
+                  <td className={tdClass}>{a.order}</td>
+                  <td className={tdClass}><StatusPill status={a.status ?? "Draft"} /></td>
+                  <td className={`${tdClass} text-muted`}>{a.moves.length || "–"}</td>
+                  <td className={`${tdClass} text-muted`}>{edited(a.updatedAt, a.updatedBy, user.email)}</td>
+                  <td className="pr-3 text-right">
+                    <RowMenu
+                      label={a.title}
+                      items={[
+                        { label: "Edit", href: `/admin/articles/edit?slug=${a.slug}` },
+                        ...(a.status === "Published"
+                          ? [{ label: "View in app", href: `/learn/${a.slug}`, target: "_blank" }, { label: "Unpublish", onClick: () => bulkSet("Draft", new Set([a.slug])) }]
+                          : [{ label: "Publish", onClick: () => bulkSet("Published", new Set([a.slug])) }]),
+                      ]}
+                    />
+                  </td>
+                </tr>
               ))}
-            </ul>
-          </section>
-        );
-      })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!loading && articles.length > 0 && (
+        <div className="mt-5 flex flex-wrap justify-between gap-2 text-[13px] text-muted">
+          <span>Showing {shown.length} of {articles.length} articles</span>
+          <span>Select rows to publish or unpublish in bulk</span>
+        </div>
+      )}
     </>
   );
 }

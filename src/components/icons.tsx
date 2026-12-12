@@ -20,3 +20,18 @@ export const CardsIcon = ({ className }: P) => (<svg {...base} className={classN
 export const AtIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></svg>);
 /** The mark inside the logo badge. */
 export const LogoGlyph = ({ className }: P) => (<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><path d="M4.33 5.42h11.92a5.42 5.42 0 0 1 0 10.83H4.33z" /><path d="M4.33 16.25h14.09" /></svg>);
+export const HomeIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>);
+export const PersonIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="12" cy="4.5" r="2" /><path d="M12 7v6l-3 8M12 13l3 8M7 10h10" /></svg>);
+export const FileIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>);
+export const ImageIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg>);
+export const TagIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" /><circle cx="7.5" cy="7.5" r="1" /></svg>);
+export const UsersIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6" /></svg>);
+export const ExternalIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>);
+export const UploadIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M12 15V4M7 9l5-5 5 5M4 20h16" /></svg>);
+export const EyeIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>);
+export const TrashIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>);
+export const GripIcon = ({ className }: P) => (<svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden><circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" /></svg>);
+export const VideoIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3" /></svg>);
+export const NoVideoIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>);
+export const MoreIcon = ({ className }: P) => (<svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>);
+export const MailIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>);

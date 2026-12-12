@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { listArticles, listMoves } from "@/lib/admin-db";
-import { STATUSES } from "@/lib/move-fields";
-import { AdminTitle, useAdmin } from "./AdminShell";
+import { PlusIcon } from "@/components/icons";
+import { useAdmin } from "./AdminShell";
 import { useLoad } from "./useLoad";
-import { ErrorNote, StatusPill } from "./ui";
+import { AdminHeader, edited, ErrorNote, PrimaryButton, SecondaryButton, StatusPill, tableWrap, tdClass, thClass } from "./ui";
 
 const load = () => Promise.all([listMoves(), listArticles()]);
 
@@ -12,65 +12,76 @@ export function Overview() {
   const { user, role } = useAdmin();
   const { data, error, loading } = useLoad(load);
   const [moves, articles] = data ?? [[], []];
-  const recent = [...moves.map((m) => ({ ...m, kind: "moves" as const, label: m.name })), ...articles.map((a) => ({ ...a, kind: "articles" as const, label: a.title }))]
+  const all = [...moves.map((m) => ({ ...m, kind: "moves" as const, label: m.name })), ...articles.map((a) => ({ ...a, kind: "articles" as const, label: a.title }))];
+  const recent = all
     .filter((x) => x.updatedAt)
     .sort((a, b) => +b.updatedAt! - +a.updatedAt!)
     .slice(0, 8);
+  const n = (v: number) => (loading ? "–" : v);
+  const stats = [
+    { label: "Moves", value: n(moves.length), note: `${n(moves.filter((m) => m.status === "Published").length)} published`, href: "/admin/moves" },
+    { label: "Concepts & history", value: n(articles.length), note: `${n(articles.filter((a) => a.status === "Published").length)} published`, href: "/admin/articles" },
+    { label: "In review", value: n(all.filter((x) => x.status === "In review").length), note: "Waiting for a second look", href: "/admin/moves" },
+    { label: "Missing a clip", value: n(moves.filter((m) => !m.clip).length), note: "Moves without video", href: "/admin/media" },
+  ];
 
   return (
     <>
-      <AdminTitle>Overview</AdminTitle>
-      <p className="-mt-3 mb-6 text-sm text-muted">Signed in as {user.email} ({role}).</p>
+      <AdminHeader
+        crumbs={["Content", "Dashboard"]}
+        title="Dashboard"
+        subtitle={`Signed in as ${user.email} (${role}).`}
+        actions={
+          <>
+            <SecondaryButton href="/admin/articles/edit"><PlusIcon className="size-4" /> New article</SecondaryButton>
+            <PrimaryButton href="/admin/moves/edit"><PlusIcon className="size-4" /> New move</PrimaryButton>
+          </>
+        }
+      />
       {error && <ErrorNote error={error} />}
       {!loading && !error && moves.length === 0 && (
-        <div className="mb-6 rounded-2xl border-2 border-accent p-5">
-          <h2 className="font-display text-2xl uppercase">Start here</h2>
-          <p className="mt-1 text-muted">
-            The database is empty, so the site is showing the starter content from the repo. Import it once to start editing here.
-          </p>
-          <Link href="/admin/import" className="mt-4 inline-block rounded-full bg-accent px-4 py-2 font-semibold text-on-accent">Import starter content</Link>
+        <div className="mb-6 rounded-[14px] border-2 border-accent bg-surface p-5">
+          <h2 className="text-[17px] font-bold">Start here</h2>
+          <p className="mt-1 text-sm text-muted">The database is empty, so the app is showing the starter content from the repo. Import it once to start editing here.</p>
+          <div className="mt-4"><PrimaryButton href="/admin/import">Import starter content</PrimaryButton></div>
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Stat title="Moves" href="/admin/moves" total={moves.length} counts={STATUSES.map((s) => [s, moves.filter((m) => m.status === s).length])} loading={loading} />
-        <Stat title="Articles" href="/admin/articles" total={articles.length} counts={STATUSES.map((s) => [s, articles.filter((a) => a.status === s).length])} loading={loading} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((s) => (
+          <Link key={s.label} href={s.href} className="rounded-[14px] border border-line bg-surface p-5 hover:border-ink">
+            <p className="text-[13px] font-semibold text-muted">{s.label}</p>
+            <p className="mt-2 text-[32px] leading-none font-bold">{s.value}</p>
+            <p className="mt-2 text-xs text-muted">{s.note}</p>
+          </Link>
+        ))}
       </div>
-      <h2 className="mt-8 mb-2 text-sm font-bold tracking-wider text-muted uppercase">Recently edited</h2>
+      <h2 className="mt-10 mb-3 text-[17px] font-bold">Recently edited</h2>
       {recent.length === 0 ? (
-        <p className="text-muted">{loading ? "Loading…" : "Nothing edited yet."}</p>
+        <p className="text-sm text-muted">{loading ? "Loading…" : "Nothing edited yet."}</p>
       ) : (
-        <ul className="divide-y divide-line rounded-2xl border border-line">
-          {recent.map((r) => (
-            <li key={r.kind + r.slug}>
-              <Link href={`/admin/${r.kind}/edit?slug=${r.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-chip">
-                <span className="flex-1 font-semibold">{r.label}</span>
-                <span className="hidden text-sm text-muted sm:inline">{r.updatedBy}</span>
-                <span className="text-sm text-muted">{r.updatedAt!.toLocaleDateString()}</span>
-                <StatusPill status={r.status ?? "Draft"} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className={tableWrap}>
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line bg-field">
+              <tr>
+                <th className={thClass}>Entry</th>
+                <th className={thClass}>Type</th>
+                <th className={thClass}>Status</th>
+                <th className={thClass}>Last edited</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {recent.map((r) => (
+                <tr key={r.kind + r.slug} className="hover:bg-field">
+                  <td className={tdClass}><Link href={`/admin/${r.kind}/edit?slug=${r.slug}`} className="font-bold hover:underline">{r.label}</Link></td>
+                  <td className={`${tdClass} text-muted`}>{r.kind === "moves" ? "Move" : "Article"}</td>
+                  <td className={tdClass}><StatusPill status={r.status ?? "Draft"} /></td>
+                  <td className={`${tdClass} text-muted`}>{edited(r.updatedAt, r.updatedBy, user.email)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
-  );
-}
-
-function Stat({ title, href, total, counts, loading }: { title: string; href: string; total: number; counts: [string, number][]; loading: boolean }) {
-  return (
-    <Link href={href} className="rounded-2xl border border-line p-5 hover:bg-chip">
-      <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-2xl uppercase">{title}</h2>
-        <span className="font-display text-4xl">{loading ? "–" : total}</span>
-      </div>
-      <dl className="mt-3 flex gap-4 text-sm">
-        {counts.map(([label, n]) => (
-          <div key={label}>
-            <dt className="text-muted">{label}</dt>
-            <dd className="font-semibold">{loading ? "–" : n}</dd>
-          </div>
-        ))}
-      </dl>
-    </Link>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { listArticles, listMoves, saveDocs } from "@/lib/admin-db";
 import type { Article } from "@/lib/article-fields";
 import { parseCsv } from "@/lib/csv";
 import { csvRowToMove, movesToCsv } from "@/lib/move-fields";
 import type { Move } from "@/lib/types";
-import { AdminTitle, useAdmin } from "./AdminShell";
+import { useAdmin } from "./AdminShell";
+import { AdminHeader, Card, PrimaryButton, SecondaryButton } from "./ui";
 
 type Result = { kind: "ok" | "error"; text: string } | null;
 
@@ -63,8 +64,8 @@ export function ImportPanel({ starterMoves, starterArticles }: { starterMoves: M
 
   return (
     <>
-      <AdminTitle>Import</AdminTitle>
-      <label className="mb-5 flex items-start gap-3 rounded-2xl bg-chip p-4 text-sm">
+      <AdminHeader crumbs={["Content", "Moves", "Import"]} title="Import & export" subtitle="Bring in moves from a spreadsheet, or download them as a backup." />
+      <label className="mb-6 flex items-start gap-3 rounded-[14px] border border-line bg-surface p-4 text-sm">
         <input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
         <span>
           <span className="font-semibold">Replace entries that already exist</span>
@@ -72,21 +73,23 @@ export function ImportPanel({ starterMoves, starterArticles }: { starterMoves: M
         </span>
       </label>
       {result && (
-        <p role="status" className={`mb-5 rounded-2xl p-4 text-sm font-semibold ${result.kind === "ok" ? "bg-accent text-on-accent" : "bg-red-500/10 text-red-700 dark:text-red-300"}`}>
+        <p role="status" className={`mb-6 rounded-[14px] p-4 text-sm font-semibold ${result.kind === "ok" ? "bg-accent text-on-accent" : "bg-red-500/10 text-red-700 dark:text-red-300"}`}>
           {result.text}
         </p>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card
-          title="Starter content"
-          body={`The ${starterMoves.length} moves and ${starterArticles.length} history and concept articles that ship with the app. Import these once to start editing them here.`}
-        >
-          <button type="button" disabled={!!busy} onClick={() => importItems("starter content", starterMoves, starterArticles)} className="rounded-full bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50">
+      <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+        <Card title="Starter content">
+          <p className="-mt-2 text-sm text-muted">{`The ${starterMoves.length} moves and ${starterArticles.length} history and concept articles that ship with the app. Import these once to start editing them here.`}</p>
+          <div>
+          <PrimaryButton disabled={!!busy} onClick={() => importItems("starter content", starterMoves, starterArticles)}>
             {busy === "starter content" ? "Importing…" : "Import starter content"}
-          </button>
+          </PrimaryButton>
+        </div>
         </Card>
-        <Card title="Upload a moves CSV" body="Same columns as the move list export: slug, name, family, difficulty, description, how_to_steps and so on. Lists are separated with |.">
-          <input type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0])} className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-chip file:px-4 file:py-2 file:font-semibold" />
+        <Card title="Upload a moves CSV">
+          <p className="-mt-2 text-sm text-muted">{"Same columns as the move list export: slug, name, family, difficulty, description, how_to_steps and so on. Lists are separated with |."}</p>
+          <div>
+          <input type="file" accept=".csv,text/csv" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0])} className="text-sm file:mr-3 file:rounded-[10px] file:border-0 file:bg-chip file:px-4 file:py-2 file:font-semibold" />
           {upload && (
             <div className="mt-3 text-sm">
               <p>
@@ -94,28 +97,22 @@ export function ImportPanel({ starterMoves, starterArticles }: { starterMoves: M
                 {upload.skipped > 0 && <span className="text-muted"> ({upload.skipped} rows without a name skipped)</span>}
               </p>
               <p className="mt-1 text-muted line-clamp-2">{upload.moves.slice(0, 12).map((m) => m.name).join(", ")}{upload.moves.length > 12 ? "…" : ""}</p>
-              <button type="button" disabled={!!busy || upload.moves.length === 0} onClick={() => importItems(upload.file, upload.moves, [])} className="mt-3 rounded-full bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50">
+              <div className="mt-3" /><PrimaryButton disabled={!!busy || upload.moves.length === 0} onClick={() => importItems(upload.file, upload.moves, [])}>
                 {busy === upload.file ? "Importing…" : `Import ${upload.moves.length} moves`}
-              </button>
+              </PrimaryButton>
             </div>
           )}
+        </div>
         </Card>
-        <Card title="Export moves" body="Download every move in the database as a CSV, in the same format the import takes. Handy as a backup or for bulk edits in a spreadsheet.">
-          <button type="button" disabled={!!busy} onClick={exportCsv} className="rounded-full border border-line px-4 py-2 font-semibold disabled:opacity-50">
+        <Card title="Export moves">
+          <p className="-mt-2 text-sm text-muted">{"Download every move in the database as a CSV, in the same format the import takes. Handy as a backup or for bulk edits in a spreadsheet."}</p>
+          <div>
+          <SecondaryButton disabled={!!busy} onClick={exportCsv}>
             {busy === "export" ? "Preparing…" : "Download CSV"}
-          </button>
+          </SecondaryButton>
+        </div>
         </Card>
       </div>
     </>
-  );
-}
-
-function Card({ title, body, children }: { title: string; body: string; children: ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-line p-5">
-      <h2 className="font-display text-2xl uppercase">{title}</h2>
-      <p className="mt-1 mb-4 text-sm text-muted">{body}</p>
-      {children}
-    </section>
   );
 }

@@ -2,19 +2,20 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
-import { docExists, getArticleDoc, saveDocs } from "@/lib/admin-db";
+import { docExists, getArticleDoc, listMoves, saveDocs } from "@/lib/admin-db";
 import { ARTICLE_TYPES, normalizeArticle, type Article } from "@/lib/article-fields";
 import { STATUSES } from "@/lib/move-fields";
 import { moveSlug } from "@/lib/types";
 import { Markdown } from "@/lib/markdown";
-import { AdminTitle, useAdmin } from "./AdminShell";
-import { SaveBar } from "./MoveEditor";
+import { EyeIcon } from "@/components/icons";
+import { useAdmin } from "./AdminShell";
+import { DeleteButton, RevisionCard, SaveState, useUnsavedWarning, type Message } from "./EditorParts";
 import { useLoad } from "./useLoad";
-import { ErrorNote, Field, inputClass, Section } from "./ui";
+import { AdminHeader, Card, errorText, ErrorNote, Field, GhostButton, inputClass, Meta, PrimaryButton, SecondaryButton, StatusPill, TagInput } from "./ui";
 
 export function ArticleEditor() {
   const slug = useSearchParams().get("slug") ?? "";
-  const load = useCallback(() => (slug ? getArticleDoc(slug) : Promise.resolve(normalizeArticle({}))), [slug]);
+  const load = useCallback(() => (slug ? getArticleDoc(slug) : Promise.resolve(normalizeArticle({ title: "" }))), [slug]);
   const { data, error, loading } = useLoad(load);
   if (loading) return <p className="text-muted">Loading…</p>;
   if (error) return <ErrorNote error={error} />;
@@ -22,96 +23,173 @@ export function ArticleEditor() {
   return <ArticleForm key={slug} initial={data} isNew={!slug} />;
 }
 
-type Form = Omit<Article, "moves"> & { moves: string };
+type Status = NonNullable<Article["status"]>;
 
 function ArticleForm({ initial, isNew }: { initial: Article; isNew: boolean }) {
   const { user } = useAdmin();
   const router = useRouter();
-  const [form, setForm] = useState<Form>({ ...initial, moves: initial.moves.join("\n") });
+  const { data: allMoves = [] } = useLoad(listMoves);
+  const [form, setForm] = useState<Article>(initial);
+  const [saved, setSaved] = useState<Article>(initial);
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<Message>(null);
+  const [version, setVersion] = useState(0);
+  useUnsavedWarning(dirty);
 
-  function set<K extends keyof Form>(key: K, value: Form[K]) {
+  function set<K extends keyof Article>(key: K, value: Article[K]) {
     setForm((f) => ({ ...f, [key]: value, ...(isNew && key === "title" ? { slug: moveSlug(String(value)) } : {}) }));
     setDirty(true);
     setMessage(null);
   }
 
-  async function save() {
-    const article = normalizeArticle({ ...form, moves: form.moves.split("\n").map((s) => s.trim()).filter(Boolean) });
+  async function save(status: Status = form.status ?? "Draft") {
+    const article = normalizeArticle({ ...form, status });
     if (!article.title.trim()) return setMessage({ kind: "error", text: "Give the article a title." });
     if (!/^[a-z0-9-]+$/.test(article.slug)) return setMessage({ kind: "error", text: "The web address can only use lowercase letters, numbers and dashes." });
     setBusy(true);
     try {
       if (isNew && (await docExists("articles", article.slug))) throw new Error(`An article at /learn/${article.slug} already exists.`);
-      await saveDocs("articles", [article], user, isNew ? "Created" : "Edited");
+      const note = status !== saved.status ? (status === "Published" ? "Published" : `Set to ${status}`) : isNew ? "Created" : "Edited";
+      await saveDocs("articles", [article], user, note);
+      setForm(article);
+      setSaved(article);
       setDirty(false);
-      setMessage({ kind: "ok", text: "Saved. The site updates within a few minutes." });
+      setVersion((v) => v + 1);
+      setMessage({ kind: "ok", text: status === "Published" ? "Published. The app updates within a minute." : status === "In review" ? "Sent for review" : "Saved" });
       if (isNew) router.replace(`/admin/articles/edit?slug=${article.slug}`);
     } catch (e) {
-      setMessage({ kind: "error", text: e instanceof Error ? e.message : String(e) });
+      setMessage({ kind: "error", text: errorText(e) });
     } finally {
       setBusy(false);
     }
   }
 
+  const live = saved.status === "Published" && !isNew;
+  const minutes = Math.max(1, Math.round(form.body.split(/\s+/).length / 200));
+  const slugToName = new Map(allMoves.map((m) => [m.slug, m.name]));
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save(); }} className="pb-24">
-      <Link href="/admin/articles" className="text-sm font-semibold text-muted hover:underline">← All articles</Link>
-      <AdminTitle action={!isNew && <Link href={`/learn/${form.slug}`} target="_blank" className="text-sm font-semibold underline decoration-accent decoration-2">View on site</Link>}>
-        {isNew ? "New article" : form.title || "Untitled"}
-      </AdminTitle>
-      <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-        <div className="grid content-start gap-5">
-          <Section title="Article">
-            <Field label="Title"><input value={form.title} onChange={(e) => set("title", e.target.value)} className={inputClass} /></Field>
-            <Field label="Summary" hint="One line shown under the title and in lists."><textarea rows={2} value={form.dek} onChange={(e) => set("dek", e.target.value)} className={inputClass} /></Field>
-            <div className="grid gap-1">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold">Body</span>
-                <div role="tablist" className="flex rounded-full bg-chip p-0.5 text-xs font-semibold">
-                  {["Write", "Preview"].map((t, i) => (
-                    <button key={t} type="button" role="tab" aria-selected={preview === (i === 1)} onClick={() => setPreview(i === 1)} className={`rounded-full px-3 py-1 ${preview === (i === 1) ? "bg-surface shadow" : "text-muted"}`}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
+    <form onSubmit={(e) => { e.preventDefault(); save(); }}>
+      <AdminHeader
+        crumbs={["Content", "Concepts & history", isNew ? "New article" : saved.title]}
+        title={isNew ? "New article" : "Edit article"}
+        after={
+          <>
+            {!isNew && <StatusPill status={saved.status ?? "Draft"} />}
+            <SaveState dirty={dirty} message={message} busy={busy} />
+          </>
+        }
+        actions={
+          <>
+            {live && <GhostButton href={`/learn/${saved.slug}`} target="_blank"><EyeIcon className="size-4" /> Preview</GhostButton>}
+            <SecondaryButton type="submit" disabled={busy || (!dirty && !isNew)}>{live ? "Save" : "Save draft"}</SecondaryButton>
+            {!live && saved.status !== "In review" && <SecondaryButton onClick={() => save("In review")} disabled={busy}>Send for review</SecondaryButton>}
+            <PrimaryButton onClick={() => save("Published")} disabled={busy || (live && !dirty)}>{live ? "Publish changes" : "Publish"}</PrimaryButton>
+          </>
+        }
+      />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="rounded-[14px] border border-line bg-surface px-6 py-8 sm:px-14 sm:py-12">
+          <div className="mx-auto max-w-[600px]">
+            <div className="flex items-center justify-between gap-3">
+              <select value={form.type} onChange={(e) => set("type", e.target.value as Article["type"])} aria-label="Type" className="rounded-lg bg-chip px-2.5 py-1.5 text-[13px] font-bold outline-none">
+                {ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <div role="tablist" aria-label="Mode" className="inline-flex rounded-[10px] bg-chip p-1 text-[13px]">
+                {["Write", "Preview"].map((t, i) => (
+                  <button key={t} type="button" role="tab" aria-selected={preview === (i === 1)} onClick={() => setPreview(i === 1)} className={`rounded-lg px-3 py-1 ${preview === (i === 1) ? "bg-surface font-bold shadow-sm" : "text-muted"}`}>
+                    {t}
+                  </button>
+                ))}
               </div>
-              {preview ? (
-                <div className="min-h-96 rounded-xl border border-line p-4"><Markdown source={form.body} /></div>
-              ) : (
-                <textarea rows={22} value={form.body} onChange={(e) => set("body", e.target.value)} className={`${inputClass} font-mono text-sm`} />
-              )}
-              <span className="text-xs text-muted">Use ## for headings, - for lists, **bold**, *italic* and [links](/moves/6-step).</span>
             </div>
-          </Section>
-        </div>
-        <div className="grid content-start gap-5">
-          <Section title="Details">
-            <Field label="Web address" hint={isNew ? "Set from the title. Can't be changed after saving." : "Can't be changed."}>
-              <div className="flex items-center gap-1 text-sm text-muted">
-                /learn/
-                <input value={form.slug} readOnly={!isNew} onChange={(e) => set("slug", e.target.value)} className={`${inputClass} ${isNew ? "" : "opacity-60"}`} />
-              </div>
-            </Field>
+            <textarea
+              rows={1}
+              value={form.title}
+              onChange={(e) => set("title", e.target.value.replace(/\n/g, ""))}
+              placeholder="Title"
+              aria-label="Title"
+              className="mt-6 field-sizing-content w-full resize-none bg-transparent font-display text-5xl leading-[1.05] uppercase outline-none placeholder:text-muted"
+            />
+            <textarea
+              rows={1}
+              value={form.dek}
+              onChange={(e) => set("dek", e.target.value.replace(/\n/g, ""))}
+              placeholder="One line that sums it up"
+              aria-label="Summary"
+              className="mt-4 field-sizing-content w-full resize-none bg-transparent text-lg text-muted outline-none placeholder:text-muted/60"
+            />
+            {preview ? (
+              <div className="mt-6 min-h-80"><Markdown source={form.body} /></div>
+            ) : (
+              <>
+                <textarea
+                  value={form.body}
+                  onChange={(e) => set("body", e.target.value)}
+                  placeholder="Write the article…"
+                  aria-label="Body"
+                  className="mt-6 field-sizing-content min-h-96 w-full resize-none bg-transparent text-base leading-[26px] outline-none"
+                />
+                <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+                  ## heading · - list item · **bold** · *italic* · [link text](/moves/6-step). Switch to Preview to see it as readers will.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+
+        <div className="grid gap-6 xl:sticky xl:top-6">
+          <Card title="Article settings">
+            <Meta label="Type">{form.type}</Meta>
+            {isNew ? (
+              <Field label="URL" hint="Set from the title. Can't be changed after saving.">
+                <div className="flex items-center gap-1 text-[13px] text-muted">/learn/<input value={form.slug} onChange={(e) => set("slug", e.target.value)} className={inputClass} /></div>
+              </Field>
+            ) : (
+              <Meta label="URL">/learn/{form.slug}</Meta>
+            )}
+            <Meta label="Reading time">{minutes} min (auto)</Meta>
+            <div className="flex items-center justify-between gap-3 text-[13px]">
+              <label htmlFor="order" className="text-muted">Order in section</label>
+              <input id="order" type="number" min={1} value={form.order} onChange={(e) => set("order", Number(e.target.value))} className="w-20 rounded-lg border border-line bg-surface px-2 py-1 text-right font-semibold" />
+            </div>
+          </Card>
+
+          <Card title="Linked moves" subtitle="Shown under Related on the article.">
+            <TagInput
+              label="Linked moves"
+              values={form.moves.map((s) => slugToName.get(s) ?? s)}
+              onChange={(names) => set("moves", names.map((n) => allMoves.find((m) => m.name === n)?.slug ?? moveSlug(n)))}
+              suggestions={allMoves.map((m) => m.name)}
+            />
+          </Card>
+
+          <Card title="Publishing">
             <Field label="Status">
-              <select value={form.status} onChange={(e) => set("status", e.target.value as Article["status"])} className={inputClass}>
+              <select value={form.status} onChange={(e) => set("status", e.target.value as Status)} className={inputClass}>
                 {STATUSES.map((s) => <option key={s}>{s}</option>)}
               </select>
             </Field>
-            <Field label="Section">
-              <select value={form.type} onChange={(e) => set("type", e.target.value as Article["type"])} className={inputClass}>
-                {ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t === "History" ? "History" : "Concepts"}</option>)}
-              </select>
-            </Field>
-            <Field label="Order" hint="Position in its section, from 1."><input type="number" min={1} value={form.order} onChange={(e) => set("order", Number(e.target.value))} className={inputClass} /></Field>
-            <Field label="Moves in this article" hint="Move web addresses, one per line, e.g. 6-step."><textarea rows={5} value={form.moves} onChange={(e) => set("moves", e.target.value)} className={inputClass} /></Field>
-          </Section>
+            <Meta label="Visible to">{live ? "Everyone" : "Editors only"}</Meta>
+          </Card>
+
+          {!isNew && (
+            <RevisionCard
+              key={version}
+              kind="articles"
+              slug={saved.slug}
+              onRestore={(data) => {
+                setForm(normalizeArticle({ ...data, slug: saved.slug, status: form.status }));
+                setDirty(true);
+                setMessage({ kind: "ok", text: "Earlier version loaded. Save to keep it." });
+              }}
+            />
+          )}
+          {!isNew && <DeleteButton kind="articles" item={saved} label="article" />}
         </div>
       </div>
-      <SaveBar busy={busy} dirty={dirty} message={message} />
     </form>
   );
 }

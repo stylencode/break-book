@@ -11,9 +11,9 @@ import { FAMILIES, familySlug } from "@/lib/types";
 export default async function HomePage() {
   const [moves, motd, history, concepts] = await Promise.all([getMoves(), getMoveOfTheDay(), getArticles("History"), getArticles("Concept")]);
   const contents = [
-    ...FAMILIES.map((f) => ({ name: f, href: `/family/${familySlug(f)}`, count: `${moves.filter((m) => m.family === f).length} moves` })),
-    { name: "History", href: "/learn#history", count: `${history.length} stories` },
-    { name: "Concepts", href: "/learn#concepts", count: `${concepts.length} ideas` },
+    ...FAMILIES.map((f) => ({ name: f, href: `/family/${familySlug(f)}`, count: plural(moves.filter((m) => m.family === f).length, "move") })),
+    { name: "History", href: "/learn#history", count: plural(history.length, "story", "stories") },
+    { name: "Concepts", href: "/learn#concepts", count: plural(concepts.length, "idea") },
   ];
 
   return (
@@ -59,3 +59,5 @@ export default async function HomePage() {
     </>
   );
 }
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
