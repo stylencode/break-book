@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackIcon } from "./icons";
+import { AccountButton } from "./AccountButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function PageHeader({ title, back }: { title: string; back?: { href: string; label: string } }) {
@@ -13,7 +14,10 @@ export function PageHeader({ title, back }: { title: string; back?: { href: stri
         ) : (
           <span />
         )}
-        <ThemeToggle />
+        <span className="flex items-center gap-1">
+          <ThemeToggle />
+          <AccountButton />
+        </span>
       </div>
       <h1 className="font-display text-4xl uppercase">{title}</h1>
     </header>
