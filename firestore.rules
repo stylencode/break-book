@@ -1,21 +1,32 @@
 rules_version = '2';
 
-// Roles come from Firebase Auth custom claims: { admin: true } or { editor: true }.
-// Set them with the Admin SDK (see README, "Making someone an editor").
+// Editors are people with a document at /editors/{their uid}, or with an
+// { editor: true } or { admin: true } custom claim. Add the document by hand
+// in the Firebase console (see README, "Making someone an editor").
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    function isEditor() { return signedIn() && (request.auth.token.editor == true || isAdmin()); }
+    function isAdmin() {
+      return signedIn() && (request.auth.token.admin == true
+        || get(/databases/$(database)/documents/editors/$(request.auth.uid)).data.role == 'admin');
+    }
+    function isEditor() {
+      return signedIn() && (request.auth.token.editor == true || request.auth.token.admin == true
+        || exists(/databases/$(database)/documents/editors/$(request.auth.uid)));
+    }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Public reference content. Anyone can read published entries;
-    // editors can read drafts and write. Only admins can delete.
+    // Who can edit. Each person can check their own entry; only the console can change it.
+    match /editors/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Reference content. Anyone can read it; editors write; only admins delete.
     match /{collection}/{id} {
-      allow read: if collection in ['moves', 'concepts', 'families', 'tags']
-        && (resource.data.status == 'Published' || isEditor());
-      allow create, update: if collection in ['moves', 'concepts', 'families', 'tags'] && isEditor();
-      allow delete: if collection in ['moves', 'concepts', 'families', 'tags'] && isAdmin();
+      allow read: if collection in ['moves', 'articles', 'families', 'tags'];
+      allow create, update: if collection in ['moves', 'articles', 'families', 'tags'] && isEditor();
+      allow delete: if collection in ['moves', 'articles', 'families', 'tags'] && isAdmin();
     }
 
     // Revision history for content, written by editors, never edited after.

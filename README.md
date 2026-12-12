@@ -32,19 +32,35 @@ BreakBook uses its own Firebase project (not FreshCart's).
 1. Create a project in the [Firebase console](https://console.firebase.google.com), add a web app, and copy its config into `.env.local`.
 2. Turn on Email/Password and Google under Authentication.
 3. The project ID is `break-book-aaa41` (set in `.firebaserc`).
-4. Deploy the rules: `npx firebase-tools deploy --only firestore:rules,storage`.
+4. Create the Firestore database (Build > Firestore Database > Create database, production mode).
+5. Publish the rules: paste `firestore.rules` into Firestore > Rules, or run `npx firebase-tools deploy --only firestore:rules`.
 
 | File | What it does |
 | --- | --- |
-| `firestore.rules` | Published content is public. Editors read drafts and write. Admins delete. Each user's saved moves and notes are private to them. |
-| `storage.rules` | Media is public to read. Editors upload MP4/WebM clips and JPG/PNG/WebP images up to 50 MB. |
+| `firestore.rules` | Moves and articles are public to read. Editors write. Admins delete. Each user's saved moves and notes are private to them. |
+| `storage.rules` | Media is public to read. Editors upload MP4/WebM clips and JPG/PNG/WebP images up to 50 MB. Needs the Blaze plan. |
+
+## Admin
+
+The admin is at `/admin`. Editors sign in there with their BreakBook account.
 
 ### Making someone an editor
 
-Roles are Firebase Auth custom claims (`editor` or `admin`), set from a trusted machine with the Admin SDK:
+1. Have them sign in at `/admin`. The page shows their user ID.
+2. In the Firebase console, open Firestore and add a document to the `editors` collection. Use their user ID as the document ID and give it one field, `role`, set to `admin` or `editor`.
+3. They reload `/admin`.
 
-```js
-await getAuth().setCustomUserClaims(uid, { editor: true });
+Admins can also delete content. Custom claims (`{ editor: true }` or `{ admin: true }` set with the Admin SDK) work too.
+
+### Where content comes from
+
+Until anything is imported, the site reads the starter content in `content/` (moves.csv and learn/*.md). After **Import > Import starter content**, the site reads Firestore instead, and edits show up within a few minutes. Every save also writes a copy to `revisions`.
+
+### Working locally with emulators
+
+```bash
+npx firebase-tools emulators:start --only auth,firestore
+NEXT_PUBLIC_USE_EMULATORS=1 npm run dev
 ```
 
 ## Design

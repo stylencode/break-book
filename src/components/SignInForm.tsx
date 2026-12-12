@@ -12,7 +12,8 @@ import { firebaseAuth, firebaseConfigured } from "@/lib/firebase";
 
 type Mode = "signin" | "signup";
 
-export function SignInForm() {
+/** onDone runs after a successful sign-in; by default it goes to the home page. */
+export function SignInForm({ onDone }: { onDone?: () => void } = {}) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -20,7 +21,7 @@ export function SignInForm() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<unknown>, done = () => router.push("/")) {
+  async function run(action: () => Promise<unknown>, done = onDone ?? (() => router.push("/"))) {
     if (!firebaseConfigured) return setMessage("Sign-in isn't set up yet. Add the Firebase keys to .env.local.");
     setBusy(true);
     setMessage(null);

@@ -1,0 +1,101 @@
+"use client";
+// Firestore access for the admin area. Only admin pages import this, so the
+// public site doesn't load the Firestore SDK.
+import {
+  collection,
+  connectFirestoreEmulator,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  serverTimestamp,
+  writeBatch,
+  type Firestore,
+} from "firebase/firestore";
+import type { User } from "firebase/auth";
+import { getApp } from "firebase/app";
+import { firebaseAuth, usingEmulators } from "./firebase";
+import { normalizeMove } from "./move-fields";
+import { normalizeArticle, type Article } from "./article-fields";
+import type { Move } from "./types";
+
+export type Role = "admin" | "editor" | null;
+
+let firestore: Firestore | undefined;
+
+function db(): Firestore {
+  if (firestore) return firestore;
+  firebaseAuth(); // initializes the app
+  firestore = getFirestore(getApp());
+  if (usingEmulators) connectFirestoreEmulator(firestore, "127.0.0.1", 8080);
+  return firestore;
+}
+
+/** Editor if the user has a custom claim or a document at /editors/{uid}. */
+export async function getRole(user: User): Promise<Role> {
+  const { claims } = await user.getIdTokenResult();
+  if (claims.admin) return "admin";
+  try {
+    const snap = await getDoc(doc(db(), "editors", user.uid));
+    if (snap.exists()) return snap.data().role === "admin" ? "admin" : "editor";
+  } catch {
+    // Firestore not created yet, or rules not published: treat as no role.
+  }
+  return claims.editor ? "editor" : null;
+}
+
+export type Stamped = { updatedAt?: Date; updatedBy?: string };
+
+export async function listMoves(): Promise<(Move & Stamped)[]> {
+  const snap = await getDocs(collection(db(), "moves"));
+  return snap.docs
+    .map((d) => ({ ...normalizeMove({ ...d.data(), slug: d.id }), updatedAt: d.data().updatedAt?.toDate?.(), updatedBy: d.data().updatedByEmail }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getMoveDoc(slug: string): Promise<Move | null> {
+  const snap = await getDoc(doc(db(), "moves", slug));
+  return snap.exists() ? normalizeMove({ ...snap.data(), slug: snap.id }) : null;
+}
+
+export async function listArticles(): Promise<(Article & Stamped)[]> {
+  const snap = await getDocs(collection(db(), "articles"));
+  return snap.docs
+    .map((d) => ({ ...normalizeArticle({ ...d.data(), slug: d.id }), updatedAt: d.data().updatedAt?.toDate?.(), updatedBy: d.data().updatedByEmail }))
+    .sort((a, b) => a.type.localeCompare(b.type) || a.order - b.order);
+}
+
+export async function getArticleDoc(slug: string): Promise<Article | null> {
+  const snap = await getDoc(doc(db(), "articles", slug));
+  return snap.exists() ? normalizeArticle({ ...snap.data(), slug: snap.id }) : null;
+}
+
+type Kind = "moves" | "articles";
+
+/**
+ * Saves documents and a revision for each, in batches of up to 200
+ * (each save is two writes; Firestore allows 500 per batch).
+ */
+export async function saveDocs(kind: Kind, items: (Move | Article)[], user: User, note: string) {
+  for (let i = 0; i < items.length; i += 200) {
+    const batch = writeBatch(db());
+    for (const item of items.slice(i, i + 200)) {
+      const data = { ...item, updatedAt: serverTimestamp(), updatedBy: user.uid, updatedByEmail: user.email ?? "" };
+      batch.set(doc(db(), kind, item.slug), data);
+      batch.set(doc(collection(db(), "revisions")), {
+        collection: kind,
+        docId: item.slug,
+        editor: user.uid,
+        editorEmail: user.email ?? "",
+        note,
+        at: serverTimestamp(),
+        data: item,
+      });
+    }
+    await batch.commit();
+  }
+}
+
+export async function docExists(kind: Kind, slug: string) {
+  return (await getDoc(doc(db(), kind, slug))).exists();
+}
