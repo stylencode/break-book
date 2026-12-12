@@ -18,9 +18,8 @@ async function loadMoves(): Promise<Move[]> {
   return loadMovesFromCsv();
 }
 
-/** The starter moves bundled in the repo. The admin imports these into Firestore. */
+/** The starter moves bundled in the repo. The admin imports these into Firestore. Not cached on its own, so the import page always offers the file from the current deploy. */
 export async function loadMovesFromCsv(): Promise<Move[]> {
-  "use cache";
   const text = await readFile(path.join(process.cwd(), "content", "moves.csv"), "utf8");
   return parseCsv(text).map(csvRowToMove);
 }

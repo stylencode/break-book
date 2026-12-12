@@ -42,7 +42,6 @@ async function loadArticles(): Promise<Article[]> {
 
 /** The starter articles bundled in the repo. The admin imports these into Firestore. */
 export async function loadArticlesFromFiles(): Promise<Article[]> {
-  "use cache";
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".md"));
   const articles = await Promise.all(files.map(async (f) => parse(f.replace(/\.md$/, ""), await readFile(path.join(DIR, f), "utf8"))));
   return articles;
