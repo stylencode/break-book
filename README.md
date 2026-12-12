@@ -31,7 +31,7 @@ BreakBook uses its own Firebase project (not FreshCart's).
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com), add a web app, and copy its config into `.env.local`.
 2. Turn on Email/Password and Google under Authentication.
-3. If the project ID isn't `break-book`, change it in `.firebaserc`.
+3. The project ID is `break-book-aaa41` (set in `.firebaserc`).
 4. Deploy the rules: `npx firebase-tools deploy --only firestore:rules,storage`.
 
 | File | What it does |
