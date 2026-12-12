@@ -18,10 +18,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative -mx-5 -mt-4 h-[300px] overflow-hidden text-white">
+      <section className="relative -mx-6 -mt-4 h-[300px] overflow-hidden text-white">
         <Image src="/images/cypher-hero.jpg" alt="Black and white photo of a b-boy freezing in a cypher" fill priority sizes="448px" className="object-cover object-[50%_40%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent via-35% to-black/75" />
-        <header className="absolute inset-x-5 top-4 flex items-center justify-between [&_button]:text-white">
+        <header className="absolute inset-x-6 top-4 flex items-center justify-between [&_button]:text-white">
           <Logo />
           <span className="flex items-center gap-1">
             <ThemeToggle />
@@ -29,7 +29,7 @@ export default async function HomePage() {
           </span>
         </header>
         {motd && (
-          <Link href={`/moves/${motd.slug}`} className="absolute inset-x-5 bottom-5 block">
+          <Link href={`/moves/${motd.slug}`} className="absolute inset-x-6 bottom-5 block">
             <span className="text-xs font-extrabold tracking-widest text-accent uppercase">Move of the day · {motd.family}</span>
             <span className="mt-1 block font-display text-5xl leading-none uppercase">{motd.name}</span>
             <span className="mt-1.5 line-clamp-2 block text-sm text-white/85">{motd.description}</span>

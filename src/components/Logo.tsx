@@ -1,15 +1,15 @@
+import { LogoGlyph } from "./icons";
+
+/** BreakBook lockup from Figma: round yellow badge, BREAK, and BOOK on a yellow block. */
 export function Logo({ size = "small" }: { size?: "small" | "large" }) {
   const big = size === "large";
   return (
-    <span className={`inline-flex items-center gap-2 font-display uppercase leading-none ${big ? "text-4xl" : "text-xl"}`}>
-      <span
-        aria-hidden
-        className={`grid place-items-center rounded-lg bg-accent text-on-accent ${big ? "size-11 text-2xl" : "size-7 text-base"}`}
-      >
-        B
+    <span className={`inline-flex items-center font-display leading-none tracking-[1px] uppercase ${big ? "gap-3 text-5xl" : "gap-[7px] text-2xl"}`}>
+      <span aria-hidden className={`grid shrink-0 place-items-center rounded-full bg-accent text-on-accent ${big ? "size-12" : "size-7"}`}>
+        <LogoGlyph className={big ? "size-[26px]" : "size-[15px]"} />
       </span>
-      <span>
-        Break<span className="ml-0.5 bg-accent px-1 text-on-accent">Book</span>
+      <span className="inline-flex items-center gap-0.5">
+        Break<span className={`bg-accent text-on-accent ${big ? "px-1.5" : "px-[3px]"}`}>Book</span>
       </span>
     </span>
   );

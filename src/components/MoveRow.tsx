@@ -1,23 +1,23 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { MoveSummary } from "@/lib/types";
-import { Difficulty } from "./Difficulty";
-import { ChevronIcon } from "./icons";
+import { levelName } from "./Difficulty";
+import { SaveButton } from "./SaveButton";
 
-export function MoveRow({ move }: { move: MoveSummary }) {
+/** Move list row from Figma: thumbnail, name, meta line, bookmark. */
+export function MoveRow({ move, meta }: { move: MoveSummary & { thumbnail?: string }; meta?: string }) {
   return (
-    <Link href={`/moves/${move.slug}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:bg-chip">
-      <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-lg bg-chip font-display text-xl text-muted uppercase">
-        {move.name.slice(0, 2)}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{move.name}</span>
-        <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
-          {move.family}
-          <Difficulty level={move.difficulty} />
+    <div className="flex items-center gap-3.5 border-b border-line py-2.5">
+      <Link href={`/moves/${move.slug}`} className="flex min-w-0 flex-1 items-center gap-3.5">
+        <span className="relative size-[52px] shrink-0 overflow-hidden rounded-xl bg-chip">
+          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill sizes="52px" className="object-cover grayscale" />
         </span>
-        {move.description && <span className="mt-1 line-clamp-2 block text-sm text-muted">{move.description}</span>}
-      </span>
-      <ChevronIcon className="size-4 shrink-0 text-muted" />
-    </Link>
+        <span className="flex min-w-0 flex-col gap-[3px]">
+          <span className="text-base font-bold">{move.name}</span>
+          <span className="line-clamp-2 text-[13px] leading-[17px] text-muted">{meta ?? `${move.family} · ${levelName(move.difficulty)}`}</span>
+        </span>
+      </Link>
+      <SaveButton slug={move.slug} name={move.name} size="sm" />
+    </div>
   );
 }

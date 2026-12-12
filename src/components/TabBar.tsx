@@ -17,20 +17,22 @@ export function TabBar() {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-md">
-        {TABS.map(({ href, label, Icon }) => (
-          <li key={href} className="flex-1">
-            <Link
-              href={href}
-              aria-current={active(href) ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active(href) ? "text-ink" : "text-muted"}`}
-            >
-              <span className={`rounded-full px-4 py-1 ${active(href) ? "bg-accent text-on-accent" : ""}`}>
-                <Icon className="size-5" />
-              </span>
-              {label}
-            </Link>
-          </li>
-        ))}
+        {TABS.map(({ href, label, Icon }) => {
+          const on = active(href);
+          return (
+            <li key={href} className="flex-1">
+              <Link
+                href={href}
+                aria-current={on ? "page" : undefined}
+                className={`flex flex-col items-center gap-1 pt-3 pb-2 text-[11px] ${on ? "font-bold text-ink" : "font-medium text-muted"}`}
+              >
+                <Icon className="size-[22px]" />
+                {label}
+                <span aria-hidden className={`h-[3px] w-5 rounded-full ${on ? "bg-accent" : "bg-transparent"}`} />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

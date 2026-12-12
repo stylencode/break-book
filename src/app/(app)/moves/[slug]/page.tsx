@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Difficulty } from "@/components/Difficulty";
-import { PageHeader } from "@/components/PageHeader";
+import type { ReactNode } from "react";
+import { Chip } from "@/components/Chip";
+import { levelName } from "@/components/Difficulty";
+import { AlertIcon, EditIcon, LinkIcon } from "@/components/icons";
+import { MoveNotes } from "@/components/MoveNotes";
+import { MoveRow } from "@/components/MoveRow";
+import { SectionTitle, TopNav } from "@/components/PageHeader";
 import { SaveButton } from "@/components/SaveButton";
-import { findByName, getMove, getMoves } from "@/lib/content";
+import { findByName, getMove, getMoves, summarize } from "@/lib/content";
 import { familySlug } from "@/lib/types";
 
 export async function generateStaticParams() {
@@ -19,82 +25,166 @@ export async function generateMetadata({ params }: PageProps<"/moves/[slug]">): 
   return { title: move.name, description: move.description || `${move.name}, a ${move.family.toLowerCase()} move in breaking.` };
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-6">
-      <h2 className="mb-2 text-sm font-bold tracking-wide text-muted uppercase">{title}</h2>
+    <section className="flex flex-col gap-3">
+      <SectionTitle>{title}</SectionTitle>
       {children}
     </section>
   );
 }
 
-async function MoveLinks({ names }: { names: string[] }) {
-  const found = await Promise.all(names.map(async (n) => ({ name: n, move: await findByName(n) })));
+const Bullets = ({ items }: { items: string[] }) => (
+  <ul className="flex flex-col gap-3">
+    {items.map((i) => (
+      <li key={i} className="flex gap-2.5 text-[15px] leading-[22px]">
+        <span aria-hidden className="font-bold text-muted">•</span>
+        <span>{i}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+async function resolve(names: string[]) {
+  return Promise.all(names.map(async (name) => ({ name, move: await findByName(name) })));
+}
+
+/** Names joined with commas, each linked when the move exists. */
+async function NameList({ names }: { names: string[] }) {
+  const found = await resolve(names);
   return (
-    <ul className="flex flex-wrap gap-2">
-      {found.map(({ name, move }) => (
-        <li key={name}>
-          {move ? (
-            <Link href={`/moves/${move.slug}`} className="inline-block rounded-full bg-chip px-3 py-1 text-sm font-medium hover:bg-accent hover:text-on-accent">{name}</Link>
-          ) : (
-            <span className="inline-block rounded-full border border-line px-3 py-1 text-sm text-muted">{name}</span>
-          )}
-        </li>
+    <>
+      {found.map(({ name, move }, i) => (
+        <span key={name}>
+          {i > 0 && ", "}
+          {move ? <Link href={`/moves/${move.slug}`} className="hover:underline">{move.name}</Link> : name}
+        </span>
       ))}
-    </ul>
+    </>
   );
 }
 
-const Bullets = ({ items, ordered }: { items: string[]; ordered?: boolean }) => {
-  const Tag = ordered ? "ol" : "ul";
-  return <Tag className={`grid gap-1.5 pl-5 ${ordered ? "list-decimal" : "list-disc"}`}>{items.map((i) => <li key={i}>{i}</li>)}</Tag>;
-};
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-3 border-b border-line py-2.5 text-sm">
+      <dt className="w-[110px] shrink-0 text-muted">{label}</dt>
+      <dd className="flex-1 font-semibold">{children}</dd>
+    </div>
+  );
+}
 
 export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
   const move = await getMove((await params).slug);
   if (!move) notFound();
-  const sourceLinks = move.sources.map((s) => (s.startsWith("http") ? { href: s, label: new URL(s).hostname.replace("www.", "") + new URL(s).pathname } : { label: s }));
+  const family = `/family/${familySlug(move.family)}`;
+  const variations = await resolve(move.variations);
+  const related = (await resolve(move.related)).flatMap((r) => (r.move ? [summarize(r.move)] : []));
+  const sources = move.sources.map((s) => {
+    if (!s.startsWith("http")) return { label: s };
+    const url = new URL(s);
+    return { href: s, label: url.hostname.replace("www.", "") + decodeURIComponent(url.pathname) };
+  });
 
   return (
     <article>
-      <PageHeader title={move.name} back={{ href: `/family/${familySlug(move.family)}`, label: move.family }} />
-      <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-        <Link href={`/family/${familySlug(move.family)}`} className="rounded-full bg-chip px-3 py-1 font-medium text-ink">{move.family}</Link>
-        <Difficulty level={move.difficulty} />
-        {move.otherNames.length > 0 && <span>Also: {move.otherNames.join(", ")}</span>}
+      <TopNav
+        back={{ href: family, label: move.family }}
+        actions={
+          <>
+            <Link href={`/notebook/new?tag=${move.slug}`} aria-label={`Write a note about ${move.name}`}><EditIcon className="size-[22px]" /></Link>
+            <SaveButton slug={move.slug} name={move.name} />
+          </>
+        }
+      />
+
+      <div className="relative -mx-6 h-60 overflow-hidden bg-ink">
+        {move.clip ? (
+          <video src={move.clip} poster={move.thumbnail || undefined} autoPlay loop muted playsInline className="size-full object-cover" />
+        ) : (
+          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill priority sizes="448px" className="object-cover opacity-80 grayscale" />
+        )}
+        <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
+          {move.clip ? "Looping clip" : "Clip coming soon"}
+        </span>
       </div>
 
-      <div className="mt-4 grid aspect-video place-items-center rounded-2xl bg-chip text-sm text-muted">
-        {move.clip ? <video src={move.clip} autoPlay loop muted playsInline className="size-full rounded-2xl object-cover" /> : "Clip coming soon"}
+      <div className="flex flex-col gap-7 pt-6">
+        <header className="flex flex-col gap-2.5">
+          <h1 className="font-display text-5xl leading-[52px] tracking-[1px] uppercase">{move.name}</h1>
+          {move.otherNames.length > 0 && <p className="text-sm text-muted">Also called: {move.otherNames.join(", ")}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Chip href={family}>{move.family}</Chip>
+            <Chip tone="accent">{levelName(move.difficulty)}</Chip>
+            {move.curriculumLevel && <Chip>{move.curriculumLevel}</Chip>}
+          </div>
+        </header>
+
+        {move.description && <p className="text-base leading-[25px]">{move.description}</p>}
+
+        <Section title="Quick facts">
+          <dl>
+            <Fact label="Family"><Link href={family} className="hover:underline">{move.family}</Link></Fact>
+            <Fact label="Difficulty">{levelName(move.difficulty)}</Fact>
+            {move.creditedTo && <Fact label="Credited to">{move.creditedTo}</Fact>}
+            {move.prerequisites.length > 0 && <Fact label="Prerequisites"><NameList names={move.prerequisites} /></Fact>}
+            {move.leadsInto.length > 0 && <Fact label="Leads into"><NameList names={move.leadsInto} /></Fact>}
+          </dl>
+        </Section>
+
+        {move.howTo.length > 0 && (
+          <Section title="How to">
+            <ol className="flex flex-col gap-3">
+              {move.howTo.map((step, i) => (
+                <li key={step} className="flex gap-3 text-[15px] leading-[22px]">
+                  <span aria-hidden className="grid size-[26px] shrink-0 place-items-center rounded-full bg-accent text-[13px] font-bold text-on-accent">{i + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+        {move.cues.length > 0 && <Section title="Key cues"><Bullets items={move.cues} /></Section>}
+        {move.mistakes.length > 0 && <Section title="Common mistakes"><Bullets items={move.mistakes} /></Section>}
+        {move.safety && (
+          <aside className="flex gap-3 rounded-[14px] border-l-4 border-accent bg-chip p-4 text-sm leading-[21px]">
+            <AlertIcon className="size-5 shrink-0" />
+            <p>Safety: {move.safety}</p>
+          </aside>
+        )}
+        {variations.length > 0 && (
+          <Section title="Variations">
+            <div className="flex flex-wrap gap-2">
+              {variations.map((v) => <Chip key={v.name} href={v.move ? `/moves/${v.move.slug}` : undefined}>{v.name}</Chip>)}
+            </div>
+          </Section>
+        )}
+        {move.drills.length > 0 && <Section title="Drills"><Bullets items={move.drills} /></Section>}
+        {move.history && (
+          <Section title="History & origin">
+            <p className="text-[15px] leading-[23px]">{move.history}</p>
+          </Section>
+        )}
+        <Section title="Your notes">
+          <MoveNotes slug={move.slug} name={move.name} />
+        </Section>
+        {sources.length > 0 && (
+          <Section title="References">
+            <ul className="flex flex-col gap-3">
+              {sources.map((s) => (
+                <li key={s.label} className="flex items-center gap-2.5 text-sm leading-5 text-muted">
+                  <LinkIcon className="size-[18px] shrink-0" />
+                  {s.href ? <a href={s.href} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 hover:text-ink">{s.label}</a> : <span>{s.label}</span>}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {related.length > 0 && (
+          <Section title="Related moves">
+            <div>{related.map((m) => <MoveRow key={m.slug} move={m} />)}</div>
+          </Section>
+        )}
       </div>
-
-      {move.description && <p className="mt-4 text-lg leading-snug">{move.description}</p>}
-      <div className="mt-4"><SaveButton slug={move.slug} /></div>
-
-      {move.howTo.length > 0 && <Section title="How to"><Bullets items={move.howTo} ordered /></Section>}
-      {move.cues.length > 0 && <Section title="Cues"><Bullets items={move.cues} /></Section>}
-      {move.mistakes.length > 0 && <Section title="Common mistakes"><Bullets items={move.mistakes} /></Section>}
-      {move.safety && <Section title="Safety"><p>{move.safety}</p></Section>}
-      {move.drills.length > 0 && <Section title="Drills"><Bullets items={move.drills} /></Section>}
-      {move.variations.length > 0 && <Section title="Variations"><MoveLinks names={move.variations} /></Section>}
-      {move.prerequisites.length > 0 && <Section title="Learn first"><MoveLinks names={move.prerequisites} /></Section>}
-      {move.leadsInto.length > 0 && <Section title="Leads into"><MoveLinks names={move.leadsInto} /></Section>}
-      {move.related.length > 0 && <Section title="Related"><MoveLinks names={move.related} /></Section>}
-      {(move.history || move.creditedTo) && (
-        <Section title="History">
-          {move.creditedTo && <p className="mb-2"><span className="font-semibold">Credited to:</span> {move.creditedTo}</p>}
-          {move.history && <p>{move.history}</p>}
-        </Section>
-      )}
-      {sourceLinks.length > 0 && (
-        <Section title="Sources">
-          <ul className="grid gap-1 text-sm">
-            {sourceLinks.map((s) => (
-              <li key={s.label}>{s.href ? <a href={s.href} className="underline decoration-accent decoration-2 underline-offset-2" target="_blank" rel="noreferrer">{s.label}</a> : s.label}</li>
-            ))}
-          </ul>
-        </Section>
-      )}
     </article>
   );
 }

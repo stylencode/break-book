@@ -55,6 +55,7 @@ export const summarize = (m: Move): MoveSummary => ({
   family: m.family,
   difficulty: m.difficulty,
   description: m.description,
+  thumbnail: m.thumbnail,
 });
 
 /**
