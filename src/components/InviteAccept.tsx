@@ -70,7 +70,7 @@ export function InviteAccept() {
       <>
         {heading("You're in", `You're now ${state.role === "admin" ? "an admin" : "an editor"} on BreakBook. You'll see an Admin button on the home page whenever you're signed in.`)}
         <Link href="/admin" className={`${button} mt-8 bg-accent text-on-accent`}>Open the admin</Link>
-        <Link href="/" className={`${button} mt-3 border border-line`}>Go to the app</Link>
+        <Link href="/bb" className={`${button} mt-3 border border-line`}>Go to the app</Link>
       </>
     );
 

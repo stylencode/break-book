@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "BreakBook",
     short_name: "BreakBook",
     description: "Look up breaking moves, concepts, how-tos and history.",
-    start_url: "/",
+    start_url: "/bb",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#facc15",
