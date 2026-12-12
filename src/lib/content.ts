@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { list, parseCsv } from "./csv";
@@ -66,3 +67,15 @@ export const summarize = (m: Move): MoveSummary => ({
   difficulty: m.difficulty,
   description: m.description,
 });
+
+/**
+ * Picks the move of the day: rotates daily through moves that have
+ * coaching content, so the home page changes each day without a deploy.
+ */
+export async function getMoveOfTheDay() {
+  "use cache";
+  cacheLife("hours");
+  const pool = (await loadMoves()).filter((m) => m.description && m.howTo.length > 0);
+  const day = Math.floor(Date.now() / 86_400_000);
+  return pool[day % pool.length];
+}
