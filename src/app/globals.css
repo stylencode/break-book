@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme tokens: mirror the "Theme / Light" and "Theme / Dark" variables in Figma. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --field: #f5f5f4;
+  --chip: #f5f5f4;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --line: #e7e5e4;
+  --accent: #facc15;
+  --on-accent: #0a0a0a;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --surface: #18181b;
+  --field: #0a0a0a;
+  --chip: #27272a;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #3f3f46;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
+  --color-chip: var(--chip);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-anton);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
