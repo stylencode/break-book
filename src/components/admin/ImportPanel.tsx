@@ -22,10 +22,15 @@ export function ImportPanel({ starterMoves, starterArticles }: { starterMoves: M
     setResult(null);
     try {
       const [haveMoves, haveArticles] = await Promise.all([listMoves(), listArticles()]);
-      const movesSlugs = new Set(haveMoves.map((m) => m.slug));
-      const articleSlugs = new Set(haveArticles.map((a) => a.slug));
-      const newMoves = overwrite ? moves : moves.filter((m) => !movesSlugs.has(m.slug));
-      const newArticles = overwrite ? articles : articles.filter((a) => !articleSlugs.has(a.slug));
+      // Replacing keeps each entry's current status, so a re-import never unpublishes anything.
+      const moveStatus = new Map(haveMoves.map((m) => [m.slug, m.status]));
+      const articleStatus = new Map(haveArticles.map((a) => [a.slug, a.status]));
+      const newMoves = overwrite
+        ? moves.map((m) => ({ ...m, status: moveStatus.get(m.slug) ?? m.status }))
+        : moves.filter((m) => !moveStatus.has(m.slug));
+      const newArticles = overwrite
+        ? articles.map((a) => ({ ...a, status: articleStatus.get(a.slug) ?? a.status }))
+        : articles.filter((a) => !articleStatus.has(a.slug));
       if (newMoves.length) await saveDocs("moves", newMoves, user, `Imported (${label})`);
       if (newArticles.length) await saveDocs("articles", newArticles, user, `Imported (${label})`);
       const skipped = moves.length - newMoves.length + articles.length - newArticles.length;
@@ -69,7 +74,7 @@ export function ImportPanel({ starterMoves, starterArticles }: { starterMoves: M
         <input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
         <span>
           <span className="font-semibold">Replace entries that already exist</span>
-          <span className="block text-muted">Off: only new moves and articles are added, so edits made here are kept. On: matching entries are overwritten. Every change is saved in the revision history either way.</span>
+          <span className="block text-muted">Off: only new moves and articles are added, so edits made here are kept. On: matching entries are overwritten, but keep their Draft, In review or Published status. Every change is saved in the revision history either way.</span>
         </span>
       </label>
       {result && (
