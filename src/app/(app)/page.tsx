@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { MoveRow } from "@/components/MoveRow";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AccountButton } from "@/components/AccountButton";
 import { ChevronIcon } from "@/components/icons";
 import { getMoves, summarize } from "@/lib/content";
 import { FAMILIES, familySlug } from "@/lib/types";
@@ -22,7 +23,10 @@ export default async function BrowsePage() {
     <>
       <header className="flex items-center justify-between">
         <Logo />
-        <ThemeToggle />
+        <span className="flex items-center gap-1">
+          <ThemeToggle />
+          <AccountButton />
+        </span>
       </header>
 
       <div className="relative -mx-5 mt-4 h-44 overflow-hidden">
