@@ -24,7 +24,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/moves/[slug]">): Promise<Metadata> {
   const move = await getMove((await params).slug);
   if (!move) return { title: "Move" };
-  const meta = pageMeta({ title: move.name, description: moveDescription(move), path: `/moves/${move.slug}`, type: "article" });
+  const meta = pageMeta({
+    title: isIndexable(move) ? `${move.name}: how to do it, step by step` : move.name,
+    socialTitle: move.name,
+    description: moveDescription(move),
+    path: `/moves/${move.slug}`,
+    type: "article",
+  });
   return isIndexable(move) ? meta : { ...meta, robots: NOINDEX };
 }
 
@@ -100,6 +106,7 @@ export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
       about: { "@type": "Thing", name: `${move.name} (breaking move)` },
       articleSection: move.family,
       publisher: { "@type": "Organization", name: SITE_NAME, url: absolute("/") },
+      ...(move.updatedAt && { dateModified: move.updatedAt }),
       ...(move.thumbnail && { image: move.thumbnail }),
     },
     breadcrumbs([[move.family, family], [move.name, path]]),

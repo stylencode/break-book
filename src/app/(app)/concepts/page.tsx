@@ -4,7 +4,7 @@ import { ListLabel, TopNav } from "@/components/PageHeader";
 import { getArticles } from "@/lib/learn";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({ title: "Concepts", description: "The ideas that hold breaking together, like the cypher, flow and musicality.", path: "/concepts" });
+export const metadata: Metadata = pageMeta({ title: "Breaking concepts: the cypher, flow, musicality and more", socialTitle: "Concepts", description: "The ideas that hold breaking together, like the cypher, flow and musicality.", path: "/concepts" });
 
 export default async function ConceptsPage() {
   const concepts = await getArticles("Concept");

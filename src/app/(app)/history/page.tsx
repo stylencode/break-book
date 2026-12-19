@@ -4,7 +4,7 @@ import { ListLabel, TopNav } from "@/components/PageHeader";
 import { getArticles, getTimeline } from "@/lib/learn";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({ title: "History", description: "Where breaking comes from: the stories and the timeline.", path: "/history" });
+export const metadata: Metadata = pageMeta({ title: "History of breaking: stories and timeline", socialTitle: "History", description: "Where breaking comes from: the stories and the timeline.", path: "/history" });
 
 export default async function HistoryPage() {
   const [history, timeline] = await Promise.all([getArticles("History"), getTimeline()]);
