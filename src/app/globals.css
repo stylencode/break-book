@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* The installed app (home screen or desktop window) keeps the phone layout at every width. */
+@custom-variant standalone (@media (display-mode: standalone));
+/* Set before paint by the script in the root layout once the install banner is closed. */
+@custom-variant install-dismissed (&:where(.install-dismissed, .install-dismissed *));
 
 /* Theme tokens: mirror the "Theme / Light" and "Theme / Dark" variables in Figma. */
 :root {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { docExists, getArticleDoc, listMoves, saveDocs } from "@/lib/admin-db";
-import { ARTICLE_TYPES, normalizeArticle, type Article } from "@/lib/article-fields";
+import { ARTICLE_TYPES, articlePath, normalizeArticle, type Article } from "@/lib/article-fields";
 import { STATUSES } from "@/lib/move-fields";
 import { moveSlug } from "@/lib/types";
 import { Markdown } from "@/lib/markdown";
@@ -50,7 +50,7 @@ function ArticleForm({ initial, isNew }: { initial: Article; isNew: boolean }) {
     if (!/^[a-z0-9-]+$/.test(article.slug)) return setMessage({ kind: "error", text: "The web address can only use lowercase letters, numbers and dashes." });
     setBusy(true);
     try {
-      if (isNew && (await docExists("articles", article.slug))) throw new Error(`An article at /learn/${article.slug} already exists.`);
+      if (isNew && (await docExists("articles", article.slug))) throw new Error(`An article at ${articlePath(article)} already exists.`);
       const note = status !== saved.status ? (status === "Published" ? "Published" : `Set to ${status}`) : isNew ? "Created" : "Edited";
       await saveDocs("articles", [article], user, note);
       setForm(article);
@@ -82,7 +82,7 @@ function ArticleForm({ initial, isNew }: { initial: Article; isNew: boolean }) {
         }
         actions={
           <>
-            {live && <GhostButton href={`/learn/${saved.slug}`} target="_blank"><EyeIcon className="size-4" /> Preview</GhostButton>}
+            {live && <GhostButton href={articlePath(saved)} target="_blank"><EyeIcon className="size-4" /> Preview</GhostButton>}
             <SecondaryButton type="submit" disabled={busy || (!dirty && !isNew)}>{live ? "Save" : "Save draft"}</SecondaryButton>
             {!live && saved.status !== "In review" && <SecondaryButton onClick={() => save("In review")} disabled={busy}>Send for review</SecondaryButton>}
             <PrimaryButton onClick={() => save("Published")} disabled={busy || (live && !dirty)}>{live ? "Publish changes" : "Publish"}</PrimaryButton>
@@ -145,10 +145,10 @@ function ArticleForm({ initial, isNew }: { initial: Article; isNew: boolean }) {
             <Meta label="Type">{form.type}</Meta>
             {isNew ? (
               <Field label="URL" hint="Set from the title. Can't be changed after saving.">
-                <div className="flex items-center gap-1 text-[13px] text-muted">/learn/<input value={form.slug} onChange={(e) => set("slug", e.target.value)} className={inputClass} /></div>
+                <div className="flex items-center gap-1 text-[13px] text-muted">{articlePath({ ...form, slug: "" })}<input value={form.slug} onChange={(e) => set("slug", e.target.value)} className={inputClass} /></div>
               </Field>
             ) : (
-              <Meta label="URL">/learn/{form.slug}</Meta>
+              <Meta label="URL">{articlePath(form)}</Meta>
             )}
             <Meta label="Reading time">{minutes} min (auto)</Meta>
             <div className="flex items-center justify-between gap-3 text-[13px]">

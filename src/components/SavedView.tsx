@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { articlePath } from "@/lib/article-fields";
 import { useState, useSyncExternalStore } from "react";
 import { articleKey, noteTags, notesStore, savedStore, type Note } from "@/lib/saved";
 import type { MoveSummary } from "@/lib/types";
@@ -57,7 +58,7 @@ export function SavedView({ moves, articles }: { moves: MoveSummary[]; articles:
         <section className="mt-5">
           <ListLabel>{savedArticles.length} saved</ListLabel>
           {savedArticles.map((a) => (
-            <Link key={a.slug} href={`/learn/${a.slug}`} className="block border-b border-line py-3">
+            <Link key={a.slug} href={articlePath(a)} className="block border-b border-line py-3">
               <span className="block text-xs font-bold tracking-[1.2px] text-muted uppercase">{a.type}</span>
               <span className="block text-base font-bold">{a.title}</span>
               <span className="mt-[3px] block text-[13px] text-muted">{a.dek}</span>

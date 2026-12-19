@@ -24,3 +24,6 @@ export function normalizeArticle(d: Record<string, unknown>): Article {
     status: d.status === "Published" || d.status === "In review" ? d.status : "Draft",
   };
 }
+
+/** Where an article lives on the site: /concepts/the-cypher or /history/where-breaking-began. */
+export const articlePath = (a: Pick<Article, "slug" | "type">) => `/${a.type === "Concept" ? "concepts" : "history"}/${a.slug}`;

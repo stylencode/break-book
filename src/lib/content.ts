@@ -68,3 +68,9 @@ export async function getMoveOfTheDay() {
   const day = Math.floor(Date.now() / 86_400_000);
   return pool[day % pool.length];
 }
+
+/** Moves with a description and how-to steps. Thinner pages stay out of search until they're filled in. */
+export const isIndexable = (m: Move) => Boolean(m.description) && m.howTo.length > 0;
+
+/** The meta description for a move: its own description, or a plain fallback. */
+export const moveDescription = (m: Move) => m.description || `${m.name}, a ${m.family.toLowerCase()} move in breaking.`;
