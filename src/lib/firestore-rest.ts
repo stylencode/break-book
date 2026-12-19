@@ -70,3 +70,7 @@ export async function readPublished(name: string): Promise<Record<string, unknow
     return null;
   }
 }
+
+/** When an entry was last edited in the admin, as an ISO date. Missing for content from the repo files. */
+export type Dated = { updatedAt?: string };
+export const dated = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : undefined);

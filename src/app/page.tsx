@@ -6,13 +6,25 @@ import { Logo } from "@/components/Logo";
 import { AtIcon, CardsIcon, ClockIcon, MoonIcon, PersonIcon, SearchIcon } from "@/components/icons";
 import { InstallButton, InstallSteps, OpenInstalledApp } from "@/components/welcome/Install";
 import { HomeScreen, MoveScreen, NotebookScreen, Phone, ReviewScreen, TimelineScreen } from "@/components/welcome/Phones";
-import { getMove, getMoveOfTheDay, getMoves } from "@/lib/content";
+import { articlePath } from "@/lib/article-fields";
+import { getMove, getMoveOfTheDay, getMoves, isIndexable } from "@/lib/content";
 import { getArticles, getTimeline } from "@/lib/learn";
-import { FAMILIES } from "@/lib/types";
+import { absolute, JsonLd } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
+import { FAMILIES, FAMILY_INFO, familySlug } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: { absolute: "BreakBook · The breaking reference in your pocket" },
   description: "Look up any breaking move, from toprock to power. How-to steps, cues, history and concepts. Free, and installs straight from your browser.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "BreakBook · The breaking reference in your pocket",
+    description: "Look up any breaking move, from toprock to power. How-to steps, cues, history and concepts.",
+    url: "/",
+    siteName: SITE_NAME,
+    type: "website",
+    locale: "en_US",
+  },
 };
 
 export default async function WelcomePage() {
@@ -33,14 +45,30 @@ export default async function WelcomePage() {
     { name: "Concepts", count: plural(concepts.length, "idea") },
   ];
 
+  // Every family with its moves, as plain links, so visitors and search
+  // engines reach each move page in one step from the home page.
+  const index = FAMILIES.map((f) => ({
+    family: f,
+    moves: moves.filter((m) => m.family === f && isIndexable(m)).sort((a, b) => a.difficulty - b.difficulty || a.name.localeCompare(b.name)),
+  }));
+
   return (
     <div className="dark min-h-screen overflow-x-hidden bg-[#0a0a0a] text-white">
       <OpenInstalledApp />
+      <JsonLd
+        data={{
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: absolute("/"),
+          description: "A breaking reference: moves, concepts, how-tos and history.",
+        }}
+      />
       {/* Nav */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0a]/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <Link href="/" aria-label="BreakBook"><Logo /></Link>
           <nav className="flex items-center gap-1 sm:gap-3">
+            <a href="#moves" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Moves</a>
             <a href="#features" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Features</a>
             <a href="#install" className="hidden px-3 py-2 text-sm font-semibold text-white/70 hover:text-accent sm:block">Install</a>
             <Link href="/bb" className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-accent">Open app</Link>
@@ -108,6 +136,42 @@ export default async function WelcomePage() {
             <p className="mt-2 text-xs font-bold tracking-widest text-white/60 uppercase">{l}</p>
           </div>
         ))}
+      </section>
+
+      {/* Move index */}
+      <section id="moves" aria-labelledby="moves-title" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-extrabold tracking-[0.25em] text-accent uppercase">Browse the moves</p>
+          <h2 id="moves-title" className="mt-3 font-display text-5xl leading-none uppercase sm:text-6xl">Pick a move, learn it</h2>
+          <p className="mt-4 text-white/65">Every move has steps, cues, common mistakes and where it came from. Free to read, no account needed.</p>
+        </div>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {index.map(({ family, moves: list }) => (
+            <div key={family} className="rounded-3xl border border-white/10 bg-[#141414] p-6">
+              <h3 className="font-display text-3xl leading-none uppercase">
+                <Link href={`/family/${familySlug(family)}`} className="decoration-accent decoration-4 underline-offset-4 hover:underline">{family}</Link>
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">{FAMILY_INFO[family]}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
+                {list.map((m) => (
+                  <li key={m.slug}><Link href={`/moves/${m.slug}`} className="font-semibold text-white/85 hover:text-accent">{m.name}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="rounded-3xl border border-white/10 bg-[#141414] p-6">
+            <h3 className="font-display text-3xl leading-none uppercase">
+              <Link href="/concepts" className="decoration-accent decoration-4 underline-offset-4 hover:underline">Concepts</Link>
+              <span className="text-white/30"> & </span>
+              <Link href="/history" className="decoration-accent decoration-4 underline-offset-4 hover:underline">History</Link>
+            </h3>
+            <ul className="mt-4 grid gap-1.5 text-sm">
+              {[...concepts, ...history].map((a) => (
+                <li key={a.slug}><Link href={articlePath(a)} className="font-semibold text-white/85 hover:text-accent">{a.title}</Link></li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
       {/* Features */}
@@ -197,7 +261,12 @@ export default async function WelcomePage() {
       <footer className="border-t border-white/10 px-5 py-10 text-center text-xs text-white/45">
         <span className="text-white"><Logo /></span>
         <p className="mt-4">Made for the cypher. Move clips and sources are credited on each move&apos;s page.</p>
-        <Link href="/bb" className="mt-3 inline-block font-semibold text-white/70 underline underline-offset-4 hover:text-accent">Open BreakBook</Link>
+        <nav aria-label="Site" className="mx-auto mt-5 flex max-w-2xl flex-wrap justify-center gap-x-5 gap-y-2 font-semibold text-white/70">
+          {FAMILIES.map((f) => <Link key={f} href={`/family/${familySlug(f)}`} className="hover:text-accent">{f}</Link>)}
+          <Link href="/concepts" className="hover:text-accent">Concepts</Link>
+          <Link href="/history" className="hover:text-accent">History</Link>
+          <Link href="/bb" className="hover:text-accent">Open BreakBook</Link>
+        </nav>
       </footer>
     </div>
   );

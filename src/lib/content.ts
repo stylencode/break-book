@@ -3,18 +3,18 @@ import { cacheLife } from "next/cache";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseCsv } from "./csv";
-import { readPublished } from "./firestore-rest";
+import { dated, readPublished, type Dated } from "./firestore-rest";
 import { csvRowToMove, normalizeMove } from "./move-fields";
 import { FAMILIES, familySlug, type Move, type MoveSummary } from "./types";
 
 // Moves come from Firestore once they've been imported in the admin (only
 // Published ones), and from content/moves.csv until then. Edits in the admin
 // show up within a few minutes.
-async function loadMoves(): Promise<Move[]> {
+async function loadMoves(): Promise<(Move & Dated)[]> {
   "use cache";
   cacheLife("minutes");
   const remote = await readPublished("moves");
-  if (remote) return remote.map((d) => normalizeMove({ ...d, slug: String(d.slug || d.id) }));
+  if (remote) return remote.map((d) => ({ ...normalizeMove({ ...d, slug: String(d.slug || d.id) }), updatedAt: dated(d.updatedAt) }));
   return loadMovesFromCsv();
 }
 
@@ -68,3 +68,9 @@ export async function getMoveOfTheDay() {
   const day = Math.floor(Date.now() / 86_400_000);
   return pool[day % pool.length];
 }
+
+/** Moves with at least a description. A move with only a name stays out of search until it's filled in. */
+export const isIndexable = (m: Move) => Boolean(m.description);
+
+/** The meta description for a move: its own description, or a plain fallback. */
+export const moveDescription = (m: Move) => m.description || `${m.name}, a ${m.family.toLowerCase()} move in breaking.`;

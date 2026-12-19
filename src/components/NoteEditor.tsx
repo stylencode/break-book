@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { articlePath, type Article } from "@/lib/article-fields";
 import { notesStore } from "@/lib/saved";
 import { AtIcon } from "./icons";
 
 type M = { slug: string; name: string; family: string };
 
 /** New note screen (Figma 09): Cancel, Save, a large text area, and @ move suggestions. */
-export function NoteEditor({ moves, articles }: { moves: M[]; articles: { slug: string; title: string }[] }) {
+export function NoteEditor({ moves, articles }: { moves: M[]; articles: Pick<Article, "slug" | "title" | "type">[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const tag = params.get("tag");
@@ -16,7 +17,7 @@ export function NoteEditor({ moves, articles }: { moves: M[]; articles: { slug: 
   const [draft, setDraft] = useState(tag ? `@${tag} ` : "");
   const mention = draft.match(/@([A-Za-z0-9-]*)$/)?.[1]?.toLowerCase();
   const suggestions = mention !== undefined ? moves.filter((m) => m.slug.includes(mention) || m.name.toLowerCase().includes(mention)).slice(0, 4) : [];
-  const back = tag ? `/moves/${tag}` : from ? `/learn/${from.slug}` : "/notebook";
+  const back = tag ? `/moves/${tag}` : from ? articlePath(from) : "/notebook";
 
   function save() {
     if (!draft.trim()) return;

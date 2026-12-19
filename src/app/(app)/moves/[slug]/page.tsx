@@ -10,7 +10,9 @@ import { MoveNotes } from "@/components/MoveNotes";
 import { MoveRow } from "@/components/MoveRow";
 import { SectionTitle, TopNav } from "@/components/PageHeader";
 import { SaveButton } from "@/components/SaveButton";
-import { findByName, getMove, getMoves, summarize } from "@/lib/content";
+import { findByName, getMove, getMoves, isIndexable, moveDescription, summarize } from "@/lib/content";
+import { absolute, breadcrumbs, JsonLd, pageMeta } from "@/lib/seo";
+import { NOINDEX, SITE_NAME } from "@/lib/site";
 import { familySlug } from "@/lib/types";
 
 export async function generateStaticParams() {
@@ -22,7 +24,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/moves/[slug]">): Promise<Metadata> {
   const move = await getMove((await params).slug);
   if (!move) return { title: "Move" };
-  return { title: move.name, description: move.description || `${move.name}, a ${move.family.toLowerCase()} move in breaking.` };
+  const meta = pageMeta({
+    title: move.howTo.length > 0 ? `${move.name}: how to do it, step by step` : `${move.name} (breaking move)`,
+    socialTitle: move.name,
+    description: moveDescription(move),
+    path: `/moves/${move.slug}`,
+    type: "article",
+  });
+  return isIndexable(move) ? meta : { ...meta, robots: NOINDEX };
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -85,8 +94,27 @@ export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
     return { href: s, label: url.hostname.replace("www.", "") + decodeURIComponent(url.pathname) };
   });
 
+  const path = `/moves/${move.slug}`;
+  const structured = [
+    {
+      "@type": "Article",
+      headline: move.name,
+      ...(move.otherNames.length > 0 && { alternativeHeadline: move.otherNames.join(", ") }),
+      description: moveDescription(move),
+      url: absolute(path),
+      mainEntityOfPage: absolute(path),
+      about: { "@type": "Thing", name: `${move.name} (breaking move)` },
+      articleSection: move.family,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: absolute("/") },
+      ...(move.updatedAt && { dateModified: move.updatedAt }),
+      ...(move.thumbnail && { image: move.thumbnail }),
+    },
+    breadcrumbs([[move.family, family], [move.name, path]]),
+  ];
+
   return (
     <article>
+      <JsonLd data={structured} />
       <TopNav
         back={{ href: family, label: move.family }}
         actions={
@@ -97,11 +125,11 @@ export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
         }
       />
 
-      <div className="relative -mx-6 h-60 overflow-hidden bg-ink">
+      <div className="relative -mx-6 h-60 overflow-hidden bg-ink md:mx-0 md:h-[440px] md:rounded-2xl standalone:-mx-6 standalone:h-60 standalone:rounded-none">
         {move.clip ? (
           <video src={move.clip} poster={move.thumbnail || undefined} autoPlay loop muted playsInline className="size-full object-cover" />
         ) : (
-          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill priority sizes="448px" className="object-cover opacity-80 grayscale" />
+          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill priority sizes="(min-width: 768px) 976px, 448px" className="object-cover opacity-80 grayscale" />
         )}
         <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
           {move.clip ? "Looping clip" : "Clip coming soon"}

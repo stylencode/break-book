@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AccountButton } from "@/components/AccountButton";
@@ -6,7 +7,14 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { SearchIcon } from "@/components/icons";
 import { getMoveOfTheDay, getMoves } from "@/lib/content";
 import { getArticles } from "@/lib/learn";
+import { pageMeta } from "@/lib/seo";
 import { FAMILIES, familySlug } from "@/lib/types";
+
+export const metadata: Metadata = pageMeta({
+  title: "Browse breaking moves",
+  description: "Every breaking move by family, from toprock and go-downs to footwork, freezes and power, plus the history and concepts behind the dance.",
+  path: "/bb",
+});
 
 export default async function HomePage() {
   const [moves, motd, history, concepts] = await Promise.all([getMoves(), getMoveOfTheDay(), getArticles("History"), getArticles("Concept")]);
@@ -18,10 +26,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative -mx-6 -mt-4 h-[300px] overflow-hidden text-white">
-        <Image src="/images/cypher-hero.jpg" alt="Black and white photo of a b-boy freezing in a cypher" fill priority sizes="448px" className="object-cover object-[50%_40%]" />
+      <section className="relative -mx-6 -mt-4 h-[300px] overflow-hidden text-white md:mx-0 md:mt-2 md:h-[380px] md:rounded-2xl standalone:-mx-6 standalone:-mt-4 standalone:h-[300px] standalone:rounded-none">
+        <Image src="/images/cypher-hero.jpg" alt="Black and white photo of a b-boy freezing in a cypher" fill priority sizes="(min-width: 768px) 976px, 448px" className="object-cover object-[50%_40%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent via-35% to-black/75" />
-        <header className="absolute inset-x-6 top-4 flex items-center justify-between [&_button]:text-white">
+        <header className="absolute inset-x-6 top-4 flex items-center justify-between md:hidden standalone:flex [&_button]:text-white">
           <Logo />
           <span className="flex items-center gap-1">
             <ThemeToggle />
