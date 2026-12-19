@@ -26,8 +26,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative -mx-6 -mt-4 h-[300px] overflow-hidden text-white">
-        <Image src="/images/cypher-hero.jpg" alt="Black and white photo of a b-boy freezing in a cypher" fill priority sizes="(min-width: 768px) 672px, 448px" className="object-cover object-[50%_40%]" />
+      <section className="relative -mx-6 -mt-4 h-[300px] overflow-hidden text-white md:mx-0 md:mt-2 md:h-[380px] md:rounded-2xl standalone:-mx-6 standalone:-mt-4 standalone:h-[300px] standalone:rounded-none">
+        <Image src="/images/cypher-hero.jpg" alt="Black and white photo of a b-boy freezing in a cypher" fill priority sizes="(min-width: 768px) 976px, 448px" className="object-cover object-[50%_40%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent via-35% to-black/75" />
         <header className="absolute inset-x-6 top-4 flex items-center justify-between md:hidden standalone:flex [&_button]:text-white">
           <Logo />

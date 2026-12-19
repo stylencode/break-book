@@ -73,8 +73,8 @@ export async function ArticleView({ type, slug }: { type: Article["type"]; slug:
         <h1 className="mt-2 font-display text-5xl leading-[52px] tracking-[1px] uppercase">{article.title}</h1>
         <p className="mt-2 text-[17px] leading-[25px] text-muted">{article.dek}</p>
       </header>
-      <div className="relative -mx-6 my-6 h-[220px] overflow-hidden md:mx-0 md:h-[300px] md:rounded-2xl standalone:-mx-6 standalone:h-[220px] standalone:rounded-none">
-        <Image src="/images/cypher-hero.jpg" alt="" fill sizes="(min-width: 768px) 720px, 448px" className="object-cover grayscale" />
+      <div className="relative -mx-6 my-6 h-[220px] overflow-hidden md:mx-0 md:h-[400px] md:rounded-2xl standalone:-mx-6 standalone:h-[220px] standalone:rounded-none">
+        <Image src="/images/cypher-hero.jpg" alt="" fill sizes="(min-width: 768px) 976px, 448px" className="object-cover grayscale" />
       </div>
       <Markdown source={article.body} />
       {moves.length > 0 && (

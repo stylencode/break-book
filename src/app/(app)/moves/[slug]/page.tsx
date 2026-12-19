@@ -118,11 +118,11 @@ export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
         }
       />
 
-      <div className="relative -mx-6 h-60 overflow-hidden bg-ink md:mx-0 md:h-[360px] md:rounded-2xl standalone:-mx-6 standalone:h-60 standalone:rounded-none">
+      <div className="relative -mx-6 h-60 overflow-hidden bg-ink md:mx-0 md:h-[440px] md:rounded-2xl standalone:-mx-6 standalone:h-60 standalone:rounded-none">
         {move.clip ? (
           <video src={move.clip} poster={move.thumbnail || undefined} autoPlay loop muted playsInline className="size-full object-cover" />
         ) : (
-          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill priority sizes="(min-width: 768px) 672px, 448px" className="object-cover opacity-80 grayscale" />
+          <Image src={move.thumbnail || "/images/cypher-hero.jpg"} unoptimized={Boolean(move.thumbnail)} alt="" fill priority sizes="(min-width: 768px) 976px, 448px" className="object-cover opacity-80 grayscale" />
         )}
         <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
           {move.clip ? "Looping clip" : "Clip coming soon"}

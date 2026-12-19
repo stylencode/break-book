@@ -11,7 +11,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <SiteHeader />
       <InstallBanner />
-      <main className="mx-auto w-full max-w-md px-6 pt-4 pb-28 md:max-w-2xl md:pb-0 standalone:max-w-md standalone:pb-28">{children}</main>
+      <main className="mx-auto w-full max-w-md px-6 pt-4 pb-28 md:max-w-5xl md:pb-0 standalone:max-w-md standalone:pb-28">{children}</main>
       <SiteFooter />
       <TabBar />
     </>
