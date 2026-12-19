@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { levelName } from "@/components/Difficulty";
 import { BrowseIcon, NotebookIcon, SavedIcon, SearchIcon, BackIcon } from "@/components/icons";
-import { LogoGlyph } from "@/components/icons";
+import { LogoMark } from "@/components/LogoMark";
 import type { TimelineEntry } from "@/lib/learn";
 import type { Move } from "@/lib/types";
 
@@ -21,7 +21,7 @@ export function Phone({ children, className = "" }: { children: ReactNode; class
 function MiniLogo() {
   return (
     <span className="inline-flex items-center gap-1 font-display text-[15px] leading-none tracking-[0.5px] uppercase">
-      <span className="grid size-[18px] place-items-center rounded-full bg-accent text-black"><LogoGlyph className="size-[10px]" /></span>
+      <LogoMark className="size-[18px] shrink-0" />
       Break<span className="bg-accent px-[2px] text-black">Book</span>
     </span>
   );
