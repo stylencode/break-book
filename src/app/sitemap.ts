@@ -7,7 +7,7 @@ import { absolute } from "@/lib/seo";
 import { FAMILIES, familySlug } from "@/lib/types";
 
 // Every public page that's worth finding in search. Moves without a
-// description and how-to steps are left out until they're filled in.
+// description are left out until they're filled in.
 // Rebuilt every few hours, so content published in the admin shows up
 // without a deploy.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

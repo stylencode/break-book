@@ -69,8 +69,8 @@ export async function getMoveOfTheDay() {
   return pool[day % pool.length];
 }
 
-/** Moves with a description and how-to steps. Thinner pages stay out of search until they're filled in. */
-export const isIndexable = (m: Move) => Boolean(m.description) && m.howTo.length > 0;
+/** Moves with at least a description. A move with only a name stays out of search until it's filled in. */
+export const isIndexable = (m: Move) => Boolean(m.description);
 
 /** The meta description for a move: its own description, or a plain fallback. */
 export const moveDescription = (m: Move) => m.description || `${m.name}, a ${m.family.toLowerCase()} move in breaking.`;
