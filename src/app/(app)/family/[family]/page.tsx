@@ -13,7 +13,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/family/[family]">): Promise<Metadata> {
   const data = await getFamily((await params).family);
   if (!data) return { title: "Family" };
-  return pageMeta({ title: familyTitle(data.family), description: FAMILY_INFO[data.family], path: `/family/${familySlug(data.family)}` });
+  return pageMeta({
+    title: `${familyTitle(data.family)} in breaking: every move, step by step`,
+    socialTitle: familyTitle(data.family),
+    description: FAMILY_INFO[data.family],
+    path: `/family/${familySlug(data.family)}`,
+  });
 }
 
 export default async function FamilyPage({ params }: PageProps<"/family/[family]">) {

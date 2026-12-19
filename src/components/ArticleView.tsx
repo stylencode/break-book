@@ -31,7 +31,10 @@ async function find(type: Article["type"], slug: string) {
 
 export async function articleMetadata(type: Article["type"], slug: string): Promise<Metadata> {
   const a = await find(type, slug);
-  return a ? pageMeta({ title: a.title, description: a.dek, path: articlePath(a), type: "article" }) : { title: SECTION[type].label };
+  if (!a) return { title: SECTION[type].label };
+  // "Musicality in breaking" matches how people search for a concept.
+  const title = a.type === "Concept" && !/breaking/i.test(a.title) ? `${a.title} in breaking` : a.title;
+  return pageMeta({ title, socialTitle: a.title, description: a.dek, path: articlePath(a), type: "article" });
 }
 
 export async function ArticleView({ type, slug }: { type: Article["type"]; slug: string }) {

@@ -5,13 +5,21 @@ import { SITE_NAME, SITE_URL } from "./site";
  * Title, description, canonical URL and share preview for a public page.
  * Child segments replace `openGraph` wholesale, so every page sets all of it.
  */
-export function pageMeta({ title, description, path, type = "website" }: { title: string; description: string; path: string; type?: "website" | "article" }): Metadata {
+export function pageMeta({ title, socialTitle = title, description, path, type = "website" }: {
+  /** The title in search results and the browser tab. Written the way people search. */
+  title: string;
+  /** The shorter title on share previews. Defaults to `title`. */
+  socialTitle?: string;
+  description: string;
+  path: string;
+  type?: "website" | "article";
+}): Metadata {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: SITE_NAME, type, locale: "en_US" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title: socialTitle, description, url: path, siteName: SITE_NAME, type, locale: "en_US" },
+    twitter: { card: "summary_large_image", title: socialTitle, description },
   };
 }
 

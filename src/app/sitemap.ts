@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...FAMILIES.map((f) => ({ url: absolute(`/family/${familySlug(f)}`), priority: 0.8 })),
     { url: absolute("/concepts"), priority: 0.7 },
     { url: absolute("/history"), priority: 0.7 },
-    ...moves.filter(isIndexable).map((m) => ({ url: absolute(`/moves/${m.slug}`), priority: 0.8 })),
-    ...articles.map((a) => ({ url: absolute(articlePath(a)), priority: 0.6 })),
+    ...moves.filter(isIndexable).map((m) => ({ url: absolute(`/moves/${m.slug}`), lastModified: m.updatedAt, priority: 0.8 })),
+    ...articles.map((a) => ({ url: absolute(articlePath(a)), lastModified: a.updatedAt, priority: 0.6 })),
   ];
 }
