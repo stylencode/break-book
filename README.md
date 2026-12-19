@@ -22,7 +22,7 @@ Open http://localhost:3000.
 | `src/app/(app)/` | Browse, family, move, search, saved and notebook pages, with the tab bar. |
 | `src/app/sign-in/` | Sign in / create account with Firebase Auth (email and Google). |
 | `src/app/globals.css` | Light and dark theme tokens, matching the Figma variables. |
-| `src/app/sitemap.ts`, `src/app/robots.ts` | Sitemap and robots.txt. Moves without a description and how-to steps stay out of the sitemap and are marked noindex. |
+| `src/app/sitemap.ts`, `src/app/robots.ts` | Sitemap and robots.txt. Moves without a description stay out of the sitemap and are marked noindex. |
 | `src/lib/seo.tsx`, `src/lib/og.tsx` | Canonical URLs, share previews, structured data, and the share images for moves, families and articles. |
 
 Saved moves and notebook notes are kept in the browser for now. In notes, type `@` to tag a move (`@windmill`).

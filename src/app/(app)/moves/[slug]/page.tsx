@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/moves/[slug]">): 
   const move = await getMove((await params).slug);
   if (!move) return { title: "Move" };
   const meta = pageMeta({
-    title: isIndexable(move) ? `${move.name}: how to do it, step by step` : move.name,
+    title: move.howTo.length > 0 ? `${move.name}: how to do it, step by step` : `${move.name} (breaking move)`,
     socialTitle: move.name,
     description: moveDescription(move),
     path: `/moves/${move.slug}`,
