@@ -106,6 +106,7 @@ export default async function MovePage({ params }: PageProps<"/moves/[slug]">) {
       about: { "@type": "Thing", name: `${move.name} (breaking move)` },
       articleSection: move.family,
       publisher: { "@type": "Organization", name: SITE_NAME, url: absolute("/") },
+      ...(move.updatedAt && { dateModified: move.updatedAt }),
       ...(move.thumbnail && { image: move.thumbnail }),
     },
     breadcrumbs([[move.family, family], [move.name, path]]),

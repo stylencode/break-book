@@ -56,6 +56,7 @@ export async function ArticleView({ type, slug }: { type: Article["type"]; slug:
       articleSection: section.label,
       image: absolute("/images/cypher-hero.jpg"),
       publisher: { "@type": "Organization", name: SITE_NAME, url: absolute("/") },
+      ...(article.updatedAt && { dateModified: article.updatedAt }),
     },
     breadcrumbs([[section.label, section.href], [article.title, path]]),
   ];
