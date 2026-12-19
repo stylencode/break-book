@@ -19,7 +19,6 @@ export const CloseIcon = ({ className }: P) => (<svg {...base} className={classN
 export const CardsIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><rect x="3" y="6" width="14" height="15" rx="2" /><path d="M7 3h12a2 2 0 0 1 2 2v12" /></svg>);
 export const AtIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></svg>);
 /** The mark inside the logo badge. */
-export const LogoGlyph = ({ className }: P) => (<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><path d="M4.33 5.42h11.92a5.42 5.42 0 0 1 0 10.83H4.33z" /><path d="M4.33 16.25h14.09" /></svg>);
 export const HomeIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>);
 export const PersonIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><circle cx="12" cy="4.5" r="2" /><path d="M12 7v6l-3 8M12 13l3 8M7 10h10" /></svg>);
 export const FileIcon = ({ className }: P) => (<svg {...base} className={className} aria-hidden><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>);

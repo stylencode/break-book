@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { LOGO_MARK_PATH } from "@/components/LogoMark";
 
 // Share images (the preview when a page is posted to Instagram, iMessage,
 // WhatsApp, X…): the cypher photo, the move or article name in Anton, and the
@@ -29,12 +30,10 @@ export async function shareImage({ eyebrow, title, detail }: { eyebrow: string; 
         <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.6) 60%, rgba(10,10,10,0.3) 100%)" }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 72px", width: "100%", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 44, letterSpacing: 1, textTransform: "uppercase" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: 28, background: YELLOW }}>
-              <svg width="30" height="30" viewBox="0 0 26 26" fill="none" stroke="#0a0a0a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4.33 5.42h11.92a5.42 5.42 0 0 1 0 10.83H4.33z" />
-                <path d="M4.33 16.25h14.09" />
-              </svg>
-            </div>
+            <svg width="56" height="56" viewBox="0 0 64 64">
+              <rect width="64" height="64" rx="14" fill={YELLOW} />
+              <path d={LOGO_MARK_PATH} fill="#0a0a0a" fillRule="evenodd" />
+            </svg>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
               Break<span style={{ background: YELLOW, color: "#0a0a0a", padding: "0 6px" }}>Book</span>
             </div>
