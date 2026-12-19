@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { ArticleList } from "@/components/ArticleList";
 import { ListLabel, TopNav } from "@/components/PageHeader";
 import { getArticles } from "@/lib/learn";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Concepts", description: "The ideas that hold breaking together, like the cypher, flow and musicality." };
+export const metadata: Metadata = pageMeta({ title: "Concepts", description: "The ideas that hold breaking together, like the cypher, flow and musicality.", path: "/concepts" });
 
 export default async function ConceptsPage() {
   const concepts = await getArticles("Concept");

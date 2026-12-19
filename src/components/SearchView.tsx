@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { articlePath } from "@/lib/article-fields";
 import { useDeferredValue, useState, useSyncExternalStore } from "react";
 import { notesStore, recentSearches, type Note } from "@/lib/saved";
 import type { MoveSummary } from "@/lib/types";
@@ -80,7 +81,7 @@ export function SearchView({ moves, articles }: { moves: MoveSummary[]; articles
             <section key={label as string}>
               <ListLabel>{label as string}</ListLabel>
               {(hits as ArticleSummary[]).map((a) => (
-                <Link key={a.slug} href={`/learn/${a.slug}`} className="block border-b border-line py-3">
+                <Link key={a.slug} href={articlePath(a)} className="block border-b border-line py-3">
                   <span className="block text-base font-bold">{a.title}</span>
                   <span className="mt-[3px] block text-[13px] text-muted">{a.dek}</span>
                 </Link>

@@ -4,8 +4,9 @@ import { PlusIcon } from "@/components/icons";
 import { NotebookView } from "@/components/NotebookView";
 import { PageTitle } from "@/components/PageHeader";
 import { getMoves, summarize } from "@/lib/content";
+import { NOINDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Notebook" };
+export const metadata: Metadata = { title: "Notebook", robots: NOINDEX };
 
 export default async function NotebookPage() {
   const moves = (await getMoves()).map(summarize);

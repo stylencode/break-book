@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Logo } from "@/components/Logo";
 import { SignInForm } from "@/components/SignInForm";
+import { NOINDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: NOINDEX };
 
 export default function SignInPage() {
   return (

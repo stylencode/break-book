@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { listArticles, setStatus } from "@/lib/admin-db";
+import { articlePath } from "@/lib/article-fields";
 import { STATUSES } from "@/lib/move-fields";
 import type { Move } from "@/lib/types";
 import { PlusIcon } from "@/components/icons";
@@ -126,7 +127,7 @@ export function ArticlesTable() {
                       items={[
                         { label: "Edit", href: `/admin/articles/edit?slug=${a.slug}` },
                         ...(a.status === "Published"
-                          ? [{ label: "View in app", href: `/learn/${a.slug}`, target: "_blank" }, { label: "Unpublish", onClick: () => bulkSet("Draft", new Set([a.slug])) }]
+                          ? [{ label: "View in app", href: articlePath(a), target: "_blank" }, { label: "Unpublish", onClick: () => bulkSet("Draft", new Set([a.slug])) }]
                           : [{ label: "Publish", onClick: () => bulkSet("Published", new Set([a.slug])) }]),
                       ]}
                     />

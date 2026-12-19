@@ -3,8 +3,9 @@ import { PageTitle } from "@/components/PageHeader";
 import { SearchView } from "@/components/SearchView";
 import { getMoves, summarize } from "@/lib/content";
 import { getArticles } from "@/lib/learn";
+import { NOINDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = { title: "Search", robots: NOINDEX };
 
 export default async function SearchPage() {
   const [moves, articles] = await Promise.all([getMoves(), getArticles()]);

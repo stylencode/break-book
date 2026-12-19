@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { ArticleList } from "@/components/ArticleList";
 import { ListLabel, TopNav } from "@/components/PageHeader";
 import { getArticles, getTimeline } from "@/lib/learn";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "History", description: "Where breaking comes from: the stories and the timeline." };
+export const metadata: Metadata = pageMeta({ title: "History", description: "Where breaking comes from: the stories and the timeline.", path: "/history" });
 
 export default async function HistoryPage() {
   const [history, timeline] = await Promise.all([getArticles("History"), getTimeline()]);
